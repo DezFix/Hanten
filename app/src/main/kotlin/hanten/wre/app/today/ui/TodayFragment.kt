@@ -44,7 +44,6 @@ import hanten.wre.app.core.prefs.AnimationLevel
 import hanten.wre.app.core.prefs.AppSettings
 import hanten.wre.app.core.prefs.LocalState
 import hanten.wre.app.core.prefs.TodayBlock
-import hanten.wre.app.extras.Celebrations
 import hanten.wre.app.extras.Season
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -86,13 +85,21 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 		binding.buttonUpdatesAll.setOnClickListener { router.openMangaUpdates() }
 		binding.buttonRecentAll.setOnClickListener { router.openHistory() }
 		binding.buttonUpcomingAll.setOnClickListener { router.openUpcoming() }
-		// Pull down = look for new chapters in the library (same as the round button in the header)
+		// Pull down = look for new chapters in the library (same as the round button in the header).
+		// A long pull is needed, and a check that ran minutes ago isn't repeated, so a casual scroll
+		// to the top doesn't start one
 		binding.swipeRefresh.isEnabled = viewModel.isTrackerEnabled
+		binding.swipeRefresh.setDistanceToTriggerSync(resources.getDimensionPixelSize(R.dimen.today_pull_distance))
 		binding.swipeRefresh.setOnRefreshListener {
-			if (AnimationLevel.effective(requireContext(), settings) == AnimationLevel.FULL) {
-				activity?.let(Celebrations::petalPuff)
+			val lastCheck = viewModel.lastCheckTime.value ?: 0L
+			if (viewModel.isCheckingUpdates.value ||
+				System.currentTimeMillis() - lastCheck < TimeUnit.MINUTES.toMillis(PULL_COOLDOWN_MINUTES)
+			) {
+				binding.swipeRefresh.isRefreshing = viewModel.isCheckingUpdates.value
+				Snackbar.make(binding.root, R.string.today_checked_recently, Snackbar.LENGTH_SHORT).show()
+			} else {
+				viewModel.checkNewChapters()
 			}
-			viewModel.checkNewChapters()
 		}
 		bindKofiBanner(binding)
 		bindReportsCard(binding)
@@ -332,6 +339,7 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 	private companion object {
 
 		const val KOFI_FIRST_DAYS = 14L
+		const val PULL_COOLDOWN_MINUTES = 2L
 		const val KOFI_LATER_DAYS = 60L
 	}
 }

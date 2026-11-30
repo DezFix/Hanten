@@ -201,4 +201,5 @@
 	<string name="today_config_period_all">All time</string>
 	<string name="new_chapters_mark_read">Mark as read</string>
 	<string name="today_config_blocks_hint">Turn blocks on or off and drag them by the handle to change the order.</string>
+	<string name="today_checked_recently">Library was checked just now</string>
 </resources>

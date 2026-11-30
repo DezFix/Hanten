@@ -201,4 +201,5 @@
 	<string name="today_config_period_all">Весь час</string>
 	<string name="new_chapters_mark_read">Позначити прочитаним</string>
 	<string name="today_config_blocks_hint">Вмикай і вимикай блоки, а щоб змінити порядок, перетягуй їх за ручку.</string>
+	<string name="today_checked_recently">Бібліотеку щойно перевірили</string>
 </resources>
