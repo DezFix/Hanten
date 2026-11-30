@@ -184,4 +184,14 @@
 	<string name="details_titles">Titles</string>
 	<string name="details_title_copied">Copied</string>
 	<string name="details_titles_copy_all">Copy all</string>
+	<string name="today_no_new_chapters_checked">No new chapters. Checked %1$s. Pull down to check again.</string>
+	<string name="new_chapters_empty_title">You\'re all caught up</string>
+	<string name="new_chapters_empty_text">New chapters of titles from your library show up here.</string>
+	<string name="new_chapters_marked_read">Marked as read</string>
+	<string name="new_chapters_mark_all_read">Mark all as read</string>
+	<string name="new_chapters_check_history">Check history</string>
+	<string name="new_chapters_stopped_at">Reading: %1$s</string>
+	<string name="new_chapters_started">Reading</string>
+	<string name="new_chapters_not_started">Not started yet</string>
+	<string name="new_chapters_date_unknown">Release date unknown</string>
 </resources>

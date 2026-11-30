@@ -200,6 +200,17 @@ class TrackingRepository @Inject constructor(
 		}
 	}
 
+	/** When the library was last checked for new chapters (null if never) */
+	fun observeLastCheckTime(): Flow<Long?> = db.getTracksDao().observeLastCheckTime()
+		.distinctUntilChanged()
+
+	/** Puts the new chapters counters back (undo of «mark as read») */
+	suspend fun restoreCounters(counters: Map<Long, Int>) = db.withTransaction {
+		for ((mangaId, count) in counters) {
+			db.getTracksDao().setCounter(mangaId, count)
+		}
+	}
+
 	suspend fun clearUpdates(ids: Collection<Long>) {
 		when {
 			ids.isEmpty() -> return

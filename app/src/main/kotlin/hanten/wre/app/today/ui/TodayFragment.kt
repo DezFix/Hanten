@@ -2,6 +2,7 @@ package hanten.wre.app.today.ui
 
 import android.os.Bundle
 import android.text.SpannableStringBuilder
+import android.text.format.DateUtils
 import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.Menu
@@ -81,7 +82,7 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 			.addDelegate(ListItemType.MANGA_GRID, mangaGridItemAD(StaticItemSizeResolver(coverWidth), listener))
 		binding.recyclerUpdates.adapter = updatesAdapter
 		binding.recyclerRecent.adapter = recentAdapter
-		binding.buttonUpdatesAll.setOnClickListener { router.openFeed() }
+		binding.buttonUpdatesAll.setOnClickListener { router.openMangaUpdates() }
 		binding.buttonRecentAll.setOnClickListener { router.openHistory() }
 		binding.buttonUpcomingAll.setOnClickListener { router.openUpcoming() }
 		// Pull down = look for new chapters in the library (same as the round button in the header)
@@ -113,6 +114,7 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 			binding.textUpdatesTitle.text = sectionTitle(getString(R.string.new_chapters), list.size)
 			updateEmptyState()
 		}
+		viewModel.lastCheckTime.observe(viewLifecycleOwner) { updateEmptyState() }
 	}
 
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat = insets
@@ -251,6 +253,17 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 		// The New chapters block stays on the home screen whenever new chapters are checked
 		binding.layoutUpdatesHeader.isVisible = viewModel.isTrackerEnabled && !isEmpty
 		binding.textUpdatesEmpty.isVisible = viewModel.isTrackerEnabled && !isEmpty && updates.isEmpty()
+		val lastCheck = viewModel.lastCheckTime.value?.takeIf { it > 0L }
+		binding.textUpdatesEmpty.text = if (lastCheck != null) {
+			val ago = DateUtils.getRelativeTimeSpanString(
+				lastCheck,
+				System.currentTimeMillis(),
+				DateUtils.MINUTE_IN_MILLIS,
+			)
+			getString(R.string.today_no_new_chapters_checked, ago)
+		} else {
+			getString(R.string.today_no_new_chapters)
+		}
 	}
 
 	private companion object {

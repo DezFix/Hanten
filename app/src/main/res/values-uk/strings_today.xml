@@ -184,4 +184,14 @@
 	<string name="details_titles">Назви</string>
 	<string name="details_title_copied">Скопійовано</string>
 	<string name="details_titles_copy_all">Копіювати все</string>
+	<string name="today_no_new_chapters_checked">Нових розділів немає. Перевірено %1$s. Потягни вниз, щоб перевірити ще раз.</string>
+	<string name="new_chapters_empty_title">Усе прочитано</string>
+	<string name="new_chapters_empty_text">Тут з’являться нові розділи тайтлів з бібліотеки.</string>
+	<string name="new_chapters_marked_read">Позначено прочитаним</string>
+	<string name="new_chapters_mark_all_read">Позначити все прочитаним</string>
+	<string name="new_chapters_check_history">Історія перевірок</string>
+	<string name="new_chapters_stopped_at">Читаєш: %1$s</string>
+	<string name="new_chapters_started">Читаєш</string>
+	<string name="new_chapters_not_started">Ще не розпочато</string>
+	<string name="new_chapters_date_unknown">Дата виходу невідома</string>
 </resources>

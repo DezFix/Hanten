@@ -184,4 +184,14 @@
 	<string name="details_titles">Названия</string>
 	<string name="details_title_copied">Скопировано</string>
 	<string name="details_titles_copy_all">Копировать все</string>
+	<string name="today_no_new_chapters_checked">Новых глав нет. Проверено %1$s. Потяни вниз, чтобы проверить ещё раз.</string>
+	<string name="new_chapters_empty_title">Всё прочитано</string>
+	<string name="new_chapters_empty_text">Здесь появятся новые главы тайтлов из библиотеки.</string>
+	<string name="new_chapters_marked_read">Отмечено прочитанным</string>
+	<string name="new_chapters_mark_all_read">Отметить всё прочитанным</string>
+	<string name="new_chapters_check_history">История проверок</string>
+	<string name="new_chapters_stopped_at">Читаешь: %1$s</string>
+	<string name="new_chapters_started">Читаешь</string>
+	<string name="new_chapters_not_started">Ещё не начато</string>
+	<string name="new_chapters_date_unknown">Дата выхода неизвестна</string>
 </resources>

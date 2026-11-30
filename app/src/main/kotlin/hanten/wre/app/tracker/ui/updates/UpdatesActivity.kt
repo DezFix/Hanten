@@ -2,4 +2,5 @@ package hanten.wre.app.tracker.ui.updates
 
 import hanten.wre.app.core.ui.FragmentContainerActivity
 
-class UpdatesActivity : FragmentContainerActivity(UpdatesFragment::class.java)
+/** «New chapters» opened by «All» on Today: a plain list, the check log is in its menu. */
+class UpdatesActivity : FragmentContainerActivity(NewChaptersFragment::class.java)
