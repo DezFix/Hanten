@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:background="?colorSurfaceContainerLow"
+	android:gravity="center_vertical"
+	android:minHeight="?android:listPreferredItemHeightSmall"
+	android:orientation="horizontal"
+	android:paddingStart="?android:listPreferredItemPaddingStart"
+	android:paddingEnd="@dimen/margin_small">
+
+	<com.google.android.material.materialswitch.MaterialSwitch
+		android:id="@+id/switch_visible"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_weight="1"
+		android:drawablePadding="?android:listPreferredItemPaddingStart"
+		android:ellipsize="end"
+		android:singleLine="true"
+		android:textAppearance="?attr/textAppearanceListItem"
+		android:textColor="?colorOnSurfaceVariant"
+		tools:drawableStart="@drawable/ic_updated"
+		tools:text="@string/new_chapters" />
+
+	<ImageView
+		android:id="@+id/imageView_reorder"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="@dimen/margin_small"
+		android:background="?selectableItemBackgroundBorderless"
+		android:contentDescription="@string/reorder"
+		android:padding="@dimen/margin_small"
+		android:pointerIcon="grab"
+		android:scaleType="center"
+		android:src="@drawable/ic_reorder_handle"
+		android:tooltipText="@string/reorder" />
+
+</LinearLayout>

@@ -43,6 +43,7 @@ import hanten.wre.app.upcoming.ui.bindUpcoming
 import hanten.wre.app.core.prefs.AnimationLevel
 import hanten.wre.app.core.prefs.AppSettings
 import hanten.wre.app.core.prefs.LocalState
+import hanten.wre.app.core.prefs.TodayBlock
 import hanten.wre.app.extras.Celebrations
 import hanten.wre.app.extras.Season
 import java.util.concurrent.TimeUnit
@@ -112,6 +113,45 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 			updateEmptyState()
 		}
 		viewModel.lastCheckTime.observe(viewLifecycleOwner) { updateEmptyState() }
+		applyBlocksOrder(binding)
+		settings.observe(
+			AppSettings.KEY_TODAY_CONTINUE,
+			AppSettings.KEY_TODAY_NEW_CHAPTERS,
+			AppSettings.KEY_TODAY_UPCOMING,
+			AppSettings.KEY_TODAY_RECENT,
+			AppSettings.KEY_TODAY_ORDER,
+		).observe(viewLifecycleOwner) {
+			viewBinding?.let(::applyBlocksOrder)
+			applyBlocksConfig()
+		}
+	}
+
+	/**
+	 * Puts the blocks in the order from «Настроить «Сегодня»». The reports and Ko-fi cards always follow
+	 * the first block, the «nothing read yet» placeholder stays last.
+	 */
+	private fun applyBlocksOrder(binding: FragmentTodayBinding) {
+		val container = binding.cardContinue.parent as? ViewGroup ?: return
+		val blocks = settings.todayBlocksOrder.map { block ->
+			when (block) {
+				TodayBlock.CONTINUE -> listOf(binding.cardContinue)
+				TodayBlock.NEW_CHAPTERS -> listOf(
+					binding.layoutUpdatesHeader,
+					binding.textUpdatesEmpty,
+					binding.recyclerUpdates,
+				)
+
+				TodayBlock.UPCOMING -> listOf(binding.layoutUpcomingHeader, binding.cardUpcoming)
+				TodayBlock.RECENT -> listOf(binding.layoutRecentHeader, binding.recyclerRecent)
+			}
+		}
+		val banners = listOf<View>(binding.cardReports, binding.cardKofi)
+		val ordered = blocks.first() + banners + blocks.drop(1).flatten() + binding.layoutEmpty
+		val currentOrder = (0 until container.childCount).map { container.getChildAt(it) }
+		if (currentOrder.filter { it in ordered } == ordered) return
+		val start = currentOrder.indexOfFirst { it in ordered }
+		ordered.forEach(container::removeView)
+		ordered.forEachIndexed { i, view -> container.addView(view, start + i) }
 	}
 
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat = insets
@@ -123,7 +163,9 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 
 	override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
 		R.id.action_today_config -> {
-			TodayConfigSheet.show(requireContext(), settings, ::applyBlocksConfig)
+			if (childFragmentManager.findFragmentByTag(TodayConfigSheet.TAG) == null) {
+				TodayConfigSheet().show(childFragmentManager, TodayConfigSheet.TAG)
+			}
 			true
 		}
 

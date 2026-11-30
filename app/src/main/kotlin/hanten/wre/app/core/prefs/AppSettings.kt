@@ -321,10 +321,39 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
 		get() = prefs.getInt(KEY_TODAY_NEW_DAYS, 30)
 		set(value) = prefs.edit { putInt(KEY_TODAY_NEW_DAYS, value) }
 
-	/** «New chapters» screen: rows with details (false) or a cover grid (true) */
-	var isNewChaptersGrid: Boolean
-		get() = prefs.getBoolean(KEY_NEW_CHAPTERS_GRID, false)
-		set(value) = prefs.edit { putBoolean(KEY_NEW_CHAPTERS_GRID, value) }
+	fun isTodayBlockVisible(block: TodayBlock): Boolean = when (block) {
+		TodayBlock.CONTINUE -> isTodayContinueVisible
+		TodayBlock.NEW_CHAPTERS -> isTodayNewChaptersVisible
+		TodayBlock.UPCOMING -> isTodayUpcomingVisible
+		TodayBlock.RECENT -> isTodayRecentVisible
+	}
+
+	fun setTodayBlockVisible(block: TodayBlock, isVisible: Boolean) = when (block) {
+		TodayBlock.CONTINUE -> isTodayContinueVisible = isVisible
+		TodayBlock.NEW_CHAPTERS -> isTodayNewChaptersVisible = isVisible
+		TodayBlock.UPCOMING -> isTodayUpcomingVisible = isVisible
+		TodayBlock.RECENT -> isTodayRecentVisible = isVisible
+	}
+
+	/** Order of the Today blocks, [TodayBlock] keys top to bottom; missing ones go to the end */
+	var todayBlocksOrder: List<TodayBlock>
+		get() {
+			val saved = prefs.getString(KEY_TODAY_ORDER, null)
+				?.split(',')
+				?.mapNotNull { key -> TodayBlock.entries.find { it.key == key } }
+				.orEmpty()
+			return (saved + TodayBlock.entries).distinct()
+		}
+		set(value) = prefs.edit { putString(KEY_TODAY_ORDER, value.joinToString(",") { it.key }) }
+
+	/** «New chapters» list: own list mode and sort order, like the library */
+	var updatedListMode: ListMode
+		get() = prefs.getEnumValue(KEY_LIST_MODE_UPDATED, ListMode.DETAILED_LIST)
+		set(value) = prefs.edit { putEnumValue(KEY_LIST_MODE_UPDATED, value) }
+
+	var updatedSortOrder: ListSortOrder
+		get() = prefs.getEnumValue(KEY_UPDATED_ORDER, ListSortOrder.UPDATED)
+		set(value) = prefs.edit { putEnumValue(KEY_UPDATED_ORDER, value) }
 
 	val progressIndicatorMode: ProgressIndicatorMode
 		get() = prefs.getEnumValue(KEY_PROGRESS_INDICATORS, ProgressIndicatorMode.PERCENT_READ)
@@ -1054,7 +1083,9 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
 		const val KEY_TODAY_UPCOMING = "today_upcoming"
 		const val KEY_TODAY_RECENT = "today_recent"
 		const val KEY_TODAY_NEW_DAYS = "today_new_days"
-		const val KEY_NEW_CHAPTERS_GRID = "new_chapters_grid"
+		const val KEY_TODAY_ORDER = "today_order"
+		const val KEY_LIST_MODE_UPDATED = "list_mode_updated"
+		const val KEY_UPDATED_ORDER = "updated_order"
 		const val KEY_SEARCH_SUGGESTION_TYPES = "search_suggest_types"
 		const val KEY_SOURCES_VERSION = "sources_version"
 		const val KEY_SOURCES_ENABLED_ALL = "sources_enabled_all"

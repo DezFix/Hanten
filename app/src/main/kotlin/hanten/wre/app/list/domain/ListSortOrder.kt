@@ -54,6 +54,18 @@ enum class ListSortOrder(
 		)
 		val SUGGESTIONS: Set<ListSortOrder> = EnumSet.of(RELEVANCE)
 
+		/** «New chapters» list: UPDATED = newest release first, OLDEST = oldest release first */
+		val UPDATES: Set<ListSortOrder> = EnumSet.of(
+			UPDATED,
+			OLDEST,
+			NEW_CHAPTERS,
+			LAST_READ,
+			LONG_AGO_READ,
+			PROGRESS,
+			ALPHABETIC,
+			ALPHABETIC_REVERSE,
+		)
+
 		operator fun invoke(value: String, fallback: ListSortOrder) = entries.find(value) ?: fallback
 	}
 }

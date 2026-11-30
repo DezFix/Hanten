@@ -29,15 +29,15 @@ class ListConfigViewModel @Inject constructor(
 			is ListConfigSection.Favorites -> settings.favoritesListMode
 			ListConfigSection.History -> settings.historyListMode
 			ListConfigSection.Suggestions -> settings.suggestionsListMode
-			ListConfigSection.General,
-			ListConfigSection.Updated -> settings.listMode
+			ListConfigSection.Updated -> settings.updatedListMode
+			ListConfigSection.General -> settings.listMode
 		}
 		set(value) {
 			when (section) {
 				is ListConfigSection.Favorites -> settings.favoritesListMode = value
 				ListConfigSection.History -> settings.historyListMode = value
 				ListConfigSection.Suggestions -> settings.suggestionsListMode = value
-				ListConfigSection.Updated,
+				ListConfigSection.Updated -> settings.updatedListMode = value
 				ListConfigSection.General -> settings.listMode = value
 			}
 		}
@@ -54,7 +54,10 @@ class ListConfigViewModel @Inject constructor(
 	val isGroupingAvailable: Boolean
 		get() = when (section) {
 			ListConfigSection.History -> settings.historySortOrder.isGroupingSupported()
-			ListConfigSection.Updated -> true
+			// grouping by release day only makes sense when sorted by release date
+			ListConfigSection.Updated -> settings.updatedSortOrder.let {
+				it == ListSortOrder.UPDATED || it == ListSortOrder.OLDEST
+			}
 			else -> false
 		}
 
@@ -75,13 +78,13 @@ class ListConfigViewModel @Inject constructor(
 		ListConfigSection.General -> null
 		ListConfigSection.History -> ListSortOrder.HISTORY
 		ListConfigSection.Suggestions -> ListSortOrder.SUGGESTIONS
-		ListConfigSection.Updated -> null
+		ListConfigSection.Updated -> ListSortOrder.UPDATES
 	}?.sortedByOrdinal()
 
 	fun getSelectedSortOrder(): ListSortOrder? = when (section) {
 		is ListConfigSection.Favorites -> getCategorySortOrder(section.categoryId)
 		ListConfigSection.General -> null
-		ListConfigSection.Updated -> null
+		ListConfigSection.Updated -> settings.updatedSortOrder
 		ListConfigSection.History -> settings.historySortOrder
 		ListConfigSection.Suggestions -> ListSortOrder.RELEVANCE
 	}
@@ -101,7 +104,7 @@ class ListConfigViewModel @Inject constructor(
 			ListConfigSection.History -> settings.historySortOrder = value
 
 			ListConfigSection.Suggestions -> Unit
-			ListConfigSection.Updated -> Unit
+			ListConfigSection.Updated -> settings.updatedSortOrder = value
 		}
 	}
 

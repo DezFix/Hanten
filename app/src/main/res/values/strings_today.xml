@@ -191,12 +191,6 @@
 	<string name="new_chapters_mark_all_read">Mark all as read</string>
 	<string name="new_chapters_check_history">Check history</string>
 	<string name="new_chapters_stopped_at">Reading: %1$s</string>
-	<string name="new_chapters_started">Reading</string>
-	<string name="new_chapters_not_started">Not started yet</string>
-	<string name="new_chapters_date_unknown">Release date unknown</string>
-	<string name="new_chapters_view">View</string>
-	<string name="new_chapters_view_list">List with details</string>
-	<string name="new_chapters_view_grid">Cover grid</string>
 	<string name="today_config_title">Customize Today</string>
 	<string name="today_config_blocks">Blocks on the page</string>
 	<string name="today_config_continue">Continue reading</string>
@@ -205,4 +199,6 @@
 	<string name="today_config_period_week">Week</string>
 	<string name="today_config_period_month">Month</string>
 	<string name="today_config_period_all">All time</string>
+	<string name="new_chapters_mark_read">Mark as read</string>
+	<string name="today_config_blocks_hint">Turn blocks on or off and drag them by the handle to change the order.</string>
 </resources>

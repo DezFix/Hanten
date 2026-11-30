@@ -191,12 +191,6 @@
 	<string name="new_chapters_mark_all_read">Позначити все прочитаним</string>
 	<string name="new_chapters_check_history">Історія перевірок</string>
 	<string name="new_chapters_stopped_at">Читаєш: %1$s</string>
-	<string name="new_chapters_started">Читаєш</string>
-	<string name="new_chapters_not_started">Ще не розпочато</string>
-	<string name="new_chapters_date_unknown">Дата виходу невідома</string>
-	<string name="new_chapters_view">Вигляд</string>
-	<string name="new_chapters_view_list">Список із подробицями</string>
-	<string name="new_chapters_view_grid">Сітка обкладинок</string>
 	<string name="today_config_title">Налаштувати «Сьогодні»</string>
 	<string name="today_config_blocks">Блоки на сторінці</string>
 	<string name="today_config_continue">Продовжити читання</string>
@@ -205,4 +199,6 @@
 	<string name="today_config_period_week">Тиждень</string>
 	<string name="today_config_period_month">Місяць</string>
 	<string name="today_config_period_all">Весь час</string>
+	<string name="new_chapters_mark_read">Позначити прочитаним</string>
+	<string name="today_config_blocks_hint">Вмикай і вимикай блоки, а щоб змінити порядок, перетягуй їх за ручку.</string>
 </resources>
