@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import androidx.core.view.MenuProvider
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -35,6 +36,14 @@ import hanten.wre.app.list.ui.adapter.errorStateListAD
 import hanten.wre.app.list.ui.adapter.listHeaderAD
 import hanten.wre.app.list.ui.adapter.loadingStateAD
 import hanten.wre.app.list.ui.model.ListModel
+import hanten.wre.app.list.ui.model.MangaListModel
+import hanten.wre.app.list.ui.GridSpanResolver
+import hanten.wre.app.list.ui.adapter.mangaGridItemAD
+import hanten.wre.app.list.ui.size.DynamicItemSizeResolver
+import hanten.wre.app.core.prefs.AppSettings
+import hanten.wre.app.core.ui.list.OnListItemClickListener
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import javax.inject.Inject
 
 /** Plain list of titles with unread new chapters; swipe a row to mark it read (with undo). */
 @AndroidEntryPoint
@@ -46,6 +55,9 @@ class NewChaptersFragment :
 
 	private val viewModel by viewModels<NewChaptersViewModel>()
 
+	@Inject
+	lateinit var settings: AppSettings
+
 	override val recyclerView: RecyclerView?
 		get() = viewBinding?.recyclerView
 
@@ -56,17 +68,25 @@ class NewChaptersFragment :
 
 	override fun onViewBindingCreated(binding: FragmentListBinding, savedInstanceState: Bundle?) {
 		super.onViewBindingCreated(binding, savedInstanceState)
+		val gridListener = object : OnListItemClickListener<MangaListModel> {
+			override fun onItemClick(item: MangaListModel, view: View) {
+				router.openDetails(item.toMangaWithOverride(), itemView = view)
+			}
+		}
+		val sizeResolver = DynamicItemSizeResolver(resources, viewLifecycleOwner, settings, adjustWidth = false)
 		val adapter = BaseListAdapter<ListModel>()
 			.addDelegate(ListItemType.FEED, newChaptersItemAD(this))
+			.addDelegate(ListItemType.MANGA_GRID, mangaGridItemAD(sizeResolver, gridListener))
 			.addDelegate(ListItemType.HEADER, listHeaderAD(null))
 			.addDelegate(ListItemType.STATE_LOADING, loadingStateAD())
 			.addDelegate(ListItemType.STATE_EMPTY, emptyStateListAD(this))
 			.addDelegate(ListItemType.STATE_ERROR, errorStateListAD(this))
 		with(binding.recyclerView) {
-			layoutManager = LinearLayoutManager(context, RecyclerView.VERTICAL, false)
 			this.adapter = adapter
 			RecyclerScrollKeeper(this).attach()
 		}
+		val spanResolver = GridSpanResolver(resources)
+		viewModel.isGrid.observe(viewLifecycleOwner) { isGrid -> applyLayout(binding.recyclerView, adapter, spanResolver, isGrid) }
 		ItemTouchHelper(SwipeCallback(adapter)).attachToRecyclerView(binding.recyclerView)
 		binding.swipeRefreshLayout.setOnRefreshListener { viewModel.update() }
 		addMenuProvider(MenuProviderImpl())
@@ -88,6 +108,44 @@ class NewChaptersFragment :
 			barsInsets.bottom + paddingVertical,
 		)
 		return insets.consumeAll(typeMask)
+	}
+
+	/** List: one row per title. Grid: library-like covers, day headers span the whole width. */
+	private fun applyLayout(
+		rv: RecyclerView,
+		adapter: BaseListAdapter<ListModel>,
+		spanResolver: GridSpanResolver,
+		isGrid: Boolean,
+	) {
+		rv.removeOnLayoutChangeListener(spanResolver)
+		if (isGrid) {
+			val lm = GridLayoutManager(rv.context, spanResolver.spanCount)
+			lm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+				override fun getSpanSize(position: Int): Int {
+					return if (adapter.getItemViewType(position) == ListItemType.MANGA_GRID.ordinal) 1 else lm.spanCount
+				}
+			}
+			rv.layoutManager = lm
+			rv.addOnLayoutChangeListener(spanResolver)
+			spanResolver.setGridSize(settings.gridSize / 100f, rv)
+		} else {
+			rv.layoutManager = LinearLayoutManager(rv.context, RecyclerView.VERTICAL, false)
+		}
+	}
+
+	private fun showViewModeDialog() {
+		val current = if (settings.isNewChaptersGrid) 1 else 0
+		MaterialAlertDialogBuilder(requireContext())
+			.setTitle(R.string.new_chapters_view)
+			.setSingleChoiceItems(
+				arrayOf(getString(R.string.new_chapters_view_list), getString(R.string.new_chapters_view_grid)),
+				current,
+			) { dialog, which ->
+				viewModel.setGrid(which == 1)
+				dialog.dismiss()
+			}
+			.setNegativeButton(android.R.string.cancel, null)
+			.show()
 	}
 
 	override fun onItemClick(item: NewChaptersItem) {
@@ -116,6 +174,11 @@ class NewChaptersFragment :
 		override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
 			R.id.action_update -> {
 				viewModel.update()
+				true
+			}
+
+			R.id.action_view_mode -> {
+				showViewModeDialog()
 				true
 			}
 

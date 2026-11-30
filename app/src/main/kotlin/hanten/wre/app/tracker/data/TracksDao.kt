@@ -51,7 +51,11 @@ abstract class TracksDao : MangaQueryBuilder.ConditionCallback {
 			.where("chapters_new > 0")
 			.filters(filterOptions)
 			.limit(limit)
-			.orderBy("last_chapter_date DESC")
+			// Newest release first; many sources give only the day, so the latest found chapter breaks ties
+			.orderBy(
+				"last_chapter_date DESC, " +
+					"(SELECT MAX(created_at) FROM track_logs WHERE track_logs.manga_id = tracks.manga_id) DESC",
+			)
 			.build(),
 	)
 

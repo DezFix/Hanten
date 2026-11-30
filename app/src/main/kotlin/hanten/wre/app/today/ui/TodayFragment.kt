@@ -97,20 +97,17 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 		bindReportsCard(binding)
 		bindSeason(binding)
 		viewModel.isCheckingUpdates.observe(viewLifecycleOwner) { binding.swipeRefresh.isRefreshing = it }
-		if (viewModel.isTrackerEnabled) {
-			requireActivity().addMenuProvider(this, viewLifecycleOwner)
-		}
+		requireActivity().addMenuProvider(this, viewLifecycleOwner)
 
 		viewModel.history.observe(viewLifecycleOwner) { list -> onHistoryChanged(list) }
 		viewModel.upcoming.observe(viewLifecycleOwner) { list -> onUpcomingChanged(list) }
 		viewModel.recent.observe(viewLifecycleOwner) { list ->
 			recentAdapter.emit(list)
-			binding.layoutRecentHeader.isVisible = list.isNotEmpty()
-			binding.recyclerRecent.isVisible = list.isNotEmpty()
+			updateRecentVisibility()
 		}
 		viewModel.updates.observe(viewLifecycleOwner) { list ->
 			updatesAdapter.emit(list)
-			binding.recyclerUpdates.isVisible = list.isNotEmpty()
+			binding.recyclerUpdates.isVisible = list.isNotEmpty() && settings.isTodayNewChaptersVisible
 			binding.textUpdatesTitle.text = sectionTitle(getString(R.string.new_chapters), list.size)
 			updateEmptyState()
 		}
@@ -121,9 +118,15 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 
 	override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
 		menuInflater.inflate(R.menu.opt_today, menu)
+		menu.findItem(R.id.action_check_updates)?.isVisible = viewModel.isTrackerEnabled
 	}
 
 	override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
+		R.id.action_today_config -> {
+			TodayConfigSheet.show(requireContext(), settings, ::applyBlocksConfig)
+			true
+		}
+
 		R.id.action_check_updates -> {
 			viewModel.checkNewChapters()
 			viewBinding?.root?.let {
@@ -138,7 +141,7 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 	private fun onHistoryChanged(list: List<MangaWithHistory>?) {
 		val binding = viewBinding ?: return
 		val first = list?.firstOrNull()
-		binding.cardContinue.isVisible = first != null
+		binding.cardContinue.isVisible = first != null && settings.isTodayContinueVisible
 		if (first != null) {
 			val manga = first.manga
 			binding.textContinueTitle.text = manga.title
@@ -175,8 +178,9 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 
 	private fun onUpcomingChanged(list: List<UpcomingItem>) {
 		val binding = viewBinding ?: return
-		binding.layoutUpcomingHeader.isVisible = list.isNotEmpty()
-		binding.cardUpcoming.isVisible = list.isNotEmpty()
+		val isShown = list.isNotEmpty() && settings.isTodayUpcomingVisible
+		binding.layoutUpcomingHeader.isVisible = isShown
+		binding.cardUpcoming.isVisible = isShown
 		val rows = binding.layoutUpcomingRows
 		rows.removeAllViews()
 		for (item in list) {
@@ -250,9 +254,11 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 		val updates = viewModel.updates.value
 		val isEmpty = history.isEmpty() && updates.isEmpty()
 		binding.layoutEmpty.isVisible = isEmpty
-		// The New chapters block stays on the home screen whenever new chapters are checked
-		binding.layoutUpdatesHeader.isVisible = viewModel.isTrackerEnabled && !isEmpty
-		binding.textUpdatesEmpty.isVisible = viewModel.isTrackerEnabled && !isEmpty && updates.isEmpty()
+		// The New chapters block stays on the home screen whenever new chapters are checked (unless hidden in ⋮)
+		val isUpdatesShown = viewModel.isTrackerEnabled && !isEmpty && settings.isTodayNewChaptersVisible
+		binding.layoutUpdatesHeader.isVisible = isUpdatesShown
+		binding.recyclerUpdates.isVisible = isUpdatesShown && updates.isNotEmpty()
+		binding.textUpdatesEmpty.isVisible = isUpdatesShown && updates.isEmpty()
 		val lastCheck = viewModel.lastCheckTime.value?.takeIf { it > 0L }
 		binding.textUpdatesEmpty.text = if (lastCheck != null) {
 			val ago = DateUtils.getRelativeTimeSpanString(
@@ -264,6 +270,21 @@ class TodayFragment : BaseFragment<FragmentTodayBinding>(), MenuProvider {
 		} else {
 			getString(R.string.today_no_new_chapters)
 		}
+	}
+
+	private fun updateRecentVisibility() {
+		val binding = viewBinding ?: return
+		val isShown = viewModel.recent.value.isNotEmpty() && settings.isTodayRecentVisible
+		binding.layoutRecentHeader.isVisible = isShown
+		binding.recyclerRecent.isVisible = isShown
+	}
+
+	/** Redraws the blocks after a change in «Настроить «Сегодня»» */
+	private fun applyBlocksConfig() {
+		onHistoryChanged(viewModel.history.value)
+		onUpcomingChanged(viewModel.upcoming.value)
+		updateRecentVisibility()
+		updateEmptyState()
 	}
 
 	private companion object {

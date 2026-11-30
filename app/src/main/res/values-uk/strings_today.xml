@@ -194,4 +194,15 @@
 	<string name="new_chapters_started">Читаєш</string>
 	<string name="new_chapters_not_started">Ще не розпочато</string>
 	<string name="new_chapters_date_unknown">Дата виходу невідома</string>
+	<string name="new_chapters_view">Вигляд</string>
+	<string name="new_chapters_view_list">Список із подробицями</string>
+	<string name="new_chapters_view_grid">Сітка обкладинок</string>
+	<string name="today_config_title">Налаштувати «Сьогодні»</string>
+	<string name="today_config_blocks">Блоки на сторінці</string>
+	<string name="today_config_continue">Продовжити читання</string>
+	<string name="today_config_period">Нові розділи за</string>
+	<string name="today_config_period_hint">Старіші непрочитані розділи лишаються в списку «Усі».</string>
+	<string name="today_config_period_week">Тиждень</string>
+	<string name="today_config_period_month">Місяць</string>
+	<string name="today_config_period_all">Весь час</string>
 </resources>

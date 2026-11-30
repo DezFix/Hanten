@@ -194,4 +194,15 @@
 	<string name="new_chapters_started">Читаешь</string>
 	<string name="new_chapters_not_started">Ещё не начато</string>
 	<string name="new_chapters_date_unknown">Дата выхода неизвестна</string>
+	<string name="new_chapters_view">Вид</string>
+	<string name="new_chapters_view_list">Список с подробностями</string>
+	<string name="new_chapters_view_grid">Сетка обложек</string>
+	<string name="today_config_title">Настроить «Сегодня»</string>
+	<string name="today_config_blocks">Блоки на странице</string>
+	<string name="today_config_continue">Продолжить чтение</string>
+	<string name="today_config_period">Новые главы за</string>
+	<string name="today_config_period_hint">Более старые непрочитанные главы остаются в списке «Все».</string>
+	<string name="today_config_period_week">Неделю</string>
+	<string name="today_config_period_month">Месяц</string>
+	<string name="today_config_period_all">Всё время</string>
 </resources>

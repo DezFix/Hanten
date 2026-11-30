@@ -10,4 +10,10 @@
 		android:title="@string/check_new_chapters"
 		app:showAsAction="always" />
 
+	<item
+		android:id="@+id/action_today_config"
+		android:orderInCategory="5"
+		android:title="@string/today_config_title"
+		app:showAsAction="never" />
+
 </menu>

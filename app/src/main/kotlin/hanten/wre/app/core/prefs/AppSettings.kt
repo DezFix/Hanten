@@ -299,6 +299,33 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
 		get() = prefs.getBoolean(KEY_FEED_HEADER, true)
 		set(value) = prefs.edit { putBoolean(KEY_FEED_HEADER, value) }
 
+	/** «Today» page setup (⋮ → «Настроить «Сегодня»») */
+	var isTodayContinueVisible: Boolean
+		get() = prefs.getBoolean(KEY_TODAY_CONTINUE, true)
+		set(value) = prefs.edit { putBoolean(KEY_TODAY_CONTINUE, value) }
+
+	var isTodayNewChaptersVisible: Boolean
+		get() = prefs.getBoolean(KEY_TODAY_NEW_CHAPTERS, true)
+		set(value) = prefs.edit { putBoolean(KEY_TODAY_NEW_CHAPTERS, value) }
+
+	var isTodayUpcomingVisible: Boolean
+		get() = prefs.getBoolean(KEY_TODAY_UPCOMING, true)
+		set(value) = prefs.edit { putBoolean(KEY_TODAY_UPCOMING, value) }
+
+	var isTodayRecentVisible: Boolean
+		get() = prefs.getBoolean(KEY_TODAY_RECENT, true)
+		set(value) = prefs.edit { putBoolean(KEY_TODAY_RECENT, value) }
+
+	/** How fresh a chapter must be for the Today block, in days; 0 = every unread new chapter */
+	var todayNewChaptersDays: Int
+		get() = prefs.getInt(KEY_TODAY_NEW_DAYS, 30)
+		set(value) = prefs.edit { putInt(KEY_TODAY_NEW_DAYS, value) }
+
+	/** «New chapters» screen: rows with details (false) or a cover grid (true) */
+	var isNewChaptersGrid: Boolean
+		get() = prefs.getBoolean(KEY_NEW_CHAPTERS_GRID, false)
+		set(value) = prefs.edit { putBoolean(KEY_NEW_CHAPTERS_GRID, value) }
+
 	val progressIndicatorMode: ProgressIndicatorMode
 		get() = prefs.getEnumValue(KEY_PROGRESS_INDICATORS, ProgressIndicatorMode.PERCENT_READ)
 
@@ -1022,6 +1049,12 @@ class AppSettings @Inject constructor(@ApplicationContext private val context: C
 		const val KEY_PAGES_SAVE_ASK = "pages_dir_ask"
 		const val KEY_STATS_ENABLED = "stats_on"
 		const val KEY_FEED_HEADER = "feed_header"
+		const val KEY_TODAY_CONTINUE = "today_continue"
+		const val KEY_TODAY_NEW_CHAPTERS = "today_new_chapters"
+		const val KEY_TODAY_UPCOMING = "today_upcoming"
+		const val KEY_TODAY_RECENT = "today_recent"
+		const val KEY_TODAY_NEW_DAYS = "today_new_days"
+		const val KEY_NEW_CHAPTERS_GRID = "new_chapters_grid"
 		const val KEY_SEARCH_SUGGESTION_TYPES = "search_suggest_types"
 		const val KEY_SOURCES_VERSION = "sources_version"
 		const val KEY_SOURCES_ENABLED_ALL = "sources_enabled_all"

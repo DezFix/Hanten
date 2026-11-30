@@ -5,6 +5,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import hanten.wre.app.core.prefs.ListMode
+import hanten.wre.app.core.prefs.observeAsStateFlow
+import hanten.wre.app.list.domain.MangaListMapper
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -46,7 +50,8 @@ class NewChaptersViewModel @Inject constructor(
 	private val historyRepository: HistoryRepository,
 	private val mangaDataRepository: MangaDataRepository,
 	private val scheduler: TrackWorker.Scheduler,
-	settings: AppSettings,
+	private val mangaListMapper: MangaListMapper,
+	private val settings: AppSettings,
 ) : BaseViewModel() {
 
 	val isRunning = scheduler.observeIsRunning()
@@ -59,7 +64,14 @@ class NewChaptersViewModel @Inject constructor(
 			repository.observeUpdatedManga(0, if (skipNsfw) setOf(ListFilterOption.SFW) else emptySet())
 		}
 
-	val content = tracks.map { list ->
+	/** Rows with chapter details or a cover grid, picked in ⋮ → «Вид» */
+	val isGrid = settings.observeAsStateFlow(
+		scope = viewModelScope + Dispatchers.IO,
+		key = AppSettings.KEY_NEW_CHAPTERS_GRID,
+		valueProducer = { isNewChaptersGrid },
+	)
+
+	val content = combine(tracks, isGrid) { list, grid ->
 		if (list.isEmpty()) {
 			listOf(
 				EmptyState(
@@ -70,7 +82,7 @@ class NewChaptersViewModel @Inject constructor(
 				),
 			)
 		} else {
-			list.toUi()
+			list.toUi(grid)
 		}
 	}.catch { e ->
 		emit(listOf(e.toErrorState(canRetry = false)))
@@ -101,7 +113,11 @@ class NewChaptersViewModel @Inject constructor(
 		repository.restoreCounters(counters)
 	}
 
-	private suspend fun List<MangaTracking>.toUi(): List<ListModel> {
+	fun setGrid(isGrid: Boolean) {
+		settings.isNewChaptersGrid = isGrid
+	}
+
+	private suspend fun List<MangaTracking>.toUi(grid: Boolean): List<ListModel> {
 		val result = ArrayList<ListModel>((size * 1.3).toInt() + 1)
 		var prevHeader: DateTimeAgo? = null
 		var hasUnknownHeader = false
@@ -117,7 +133,8 @@ class NewChaptersViewModel @Inject constructor(
 				hasUnknownHeader = true
 				prevHeader = null
 			}
-			result += toItem(track)
+			// the grid card shows the new chapters count as its badge, like the library
+			result += if (grid) mangaListMapper.toListModel(track.manga, ListMode.GRID) else toItem(track)
 		}
 		return result
 	}

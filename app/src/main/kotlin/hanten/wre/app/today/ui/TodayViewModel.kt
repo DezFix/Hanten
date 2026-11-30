@@ -4,6 +4,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import hanten.wre.app.core.prefs.observeAsFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -69,21 +71,22 @@ class TodayViewModel @Inject constructor(
 	}.stateIn<Long?>(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, null)
 
 	/**
-	 * Really new chapters only: unread ones released in the last [FRESH_DAYS] days.
-	 * Older unread chapters stay in the full list behind «All».
+	 * Really new chapters only: unread ones released in the last [AppSettings.todayNewChaptersDays] days
+	 * (0 = all unread), newest first. Older unread chapters stay in the full list behind «All».
 	 */
 	val updates = if (settings.isTrackerEnabled) {
-		trackingRepository.observeUpdatedManga(0, emptySet())
-			.map { list ->
-				val freshFrom = Instant.now().minus(FRESH_DAYS, ChronoUnit.DAYS)
-				val fresh = list.filter { track ->
-					val date = track.lastChapterDate
-					track.newChapters > 0 && (date == null || date >= freshFrom)
-				}.take(UPDATES_LIMIT)
-				// the grid card shows the new chapters count as its badge
-				mangaListMapper.toListModelList(fresh.map { it.manga }, ListMode.GRID)
-			}
-			.withErrorHandling()
+		combine(
+			trackingRepository.observeUpdatedManga(0, emptySet()),
+			settings.observeAsFlow(AppSettings.KEY_TODAY_NEW_DAYS) { todayNewChaptersDays },
+		) { list, days ->
+			val freshFrom = if (days > 0) Instant.now().minus(days.toLong(), ChronoUnit.DAYS) else null
+			val fresh = list.filter { track ->
+				val date = track.lastChapterDate
+				track.newChapters > 0 && (freshFrom == null || date == null || date >= freshFrom)
+			}.take(UPDATES_LIMIT)
+			// the grid card shows the new chapters count as its badge
+			mangaListMapper.toListModelList(fresh.map { it.manga }, ListMode.GRID)
+		}.withErrorHandling()
 	} else {
 		flowOf(emptyList())
 	}.stateIn<List<MangaListModel>>(viewModelScope + Dispatchers.IO, SharingStarted.Eagerly, emptyList())
@@ -108,6 +111,5 @@ class TodayViewModel @Inject constructor(
 		const val UPCOMING_LIMIT = 3
 		const val HISTORY_LIMIT = 13
 		const val UPDATES_LIMIT = 20
-		const val FRESH_DAYS = 30L
 	}
 }
