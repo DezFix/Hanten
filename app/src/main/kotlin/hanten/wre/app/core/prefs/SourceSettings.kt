@@ -41,7 +41,7 @@ class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig 
 
 			is ConfigKey.Domain -> prefs.getString(key.key, key.defaultValue)
 				?.trim()
-				?.takeIf { DomainValidator.isValidDomain(it) }
+				?.takeIf { DomainValidator.isValidDomain(it) && it !in HIJACKED_DOMAINS }
 				?: key.defaultValue
 
 			is ConfigKey.ShowSuspiciousContent -> prefs.getBoolean(key.key, key.defaultValue)
@@ -80,5 +80,11 @@ class SourceSettings(context: Context, source: MangaSource) : MangaSourceConfig 
 		const val KEY_NO_CAPTCHA = "no_captcha"
 		const val KEY_SLOWDOWN = "slowdown"
 		const val KEY_SORT_ORDER = "sort_order"
+
+		// Former mirrors now taken over by ad/adult sites. Mirror switching may have
+		// saved one of them; fall back to the parser default instead.
+		private val HIJACKED_DOMAINS = setOf(
+			"comx.life",
+		)
 	}
 }
