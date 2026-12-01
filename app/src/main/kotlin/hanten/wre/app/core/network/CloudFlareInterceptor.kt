@@ -61,6 +61,8 @@ class CloudFlareInterceptor : Interceptor {
             }
             if (detected != CloudFlareHelper.PROTECTION_NOT_DETECTED) {
                 detected
+            } else if (isJsGuardPage(response)) {
+                CloudFlareHelper.PROTECTION_CAPTCHA
             } else if (response.code == 403 || response.code == 503) {
                 val cfMitigated = response.header("cf-mitigated")
                 val server = response.header("server")
@@ -96,6 +98,25 @@ class CloudFlareInterceptor : Interceptor {
         }
     }
 
+    /**
+     * Self-hosted JS proof-of-work guard (Com-X and other DLE sites): the page is
+     * redirected to `/_c`, which answers 404 with a challenge script. Parsers try to
+     * solve it themselves; if the challenge page still comes back (new checks,
+     * Turnstile), let the user pass it in the WebView like a CloudFlare captcha.
+     */
+    private fun isJsGuardPage(response: Response): Boolean {
+        if (response.request.url.encodedPath != GUARD_PATH) {
+            return false
+        }
+        val body = try {
+            response.peekBody(GUARD_PEEK_BYTES).string()
+        } catch (e: Exception) {
+            e.printStackTraceDebug("CloudFlareInterceptor")
+            return false
+        }
+        return "pow_nonce" in body && "/_v" in body
+    }
+
     private fun Response.closeThrowing(error: IOException): Nothing {
         try {
             close()
@@ -105,3 +126,6 @@ class CloudFlareInterceptor : Interceptor {
         throw error
     }
 }
+
+private const val GUARD_PATH = "/_c"
+private const val GUARD_PEEK_BYTES = 64L * 1024L

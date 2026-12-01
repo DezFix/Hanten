@@ -34,6 +34,8 @@
 	<dimen name="explore_grid_width">120dp</dimen>
 	<dimen name="chapter_grid_width">80dp</dimen>
 	<dimen name="side_card_offset">8dp</dimen>
+	<!-- keeps the toolbar overflow menu on screen next to a long sort order title -->
+	<dimen name="list_sort_button_max_width">140dp</dimen>
 	<dimen name="webtoon_pages_gap">24dp</dimen>
 	<dimen name="details_bs_peek_height">120dp</dimen>
 	<dimen name="spinner_height">56dp</dimen>
