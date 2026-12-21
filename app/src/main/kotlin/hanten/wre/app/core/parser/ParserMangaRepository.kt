@@ -139,8 +139,11 @@ class ParserMangaRepository(
 /**
  * The site is alive but needs the user (check page, sign in, proxy): another mirror would not help,
  * and switching would hide the "resolve" button. The error may be thrown as is or wrapped.
+ *
+ * Except a bare [AuthRequiredException]: some parsers (Grouple) also report a plain 404 of a dead domain this way,
+ * so mirrors are tried first. If none works, the original error is thrown and the sign in button is still shown.
  */
-internal fun Throwable.isUserActionRequired(): Boolean = generateSequence(this) { it.cause }
+internal fun Throwable.isUserActionRequired(): Boolean = this !is AuthRequiredException && generateSequence(this) { it.cause }
 	.take(MAX_CAUSE_DEPTH)
 	.any {
 		it is CloudFlareProtectedException ||
