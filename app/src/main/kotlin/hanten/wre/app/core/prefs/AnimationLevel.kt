@@ -6,7 +6,7 @@ import hanten.wre.app.core.util.ext.isAnimationsEnabled
 
 /**
  * Hanten 3.0 «Анимации» setting.
- * FULL — cover flight into the title card, circular theme reveal, petals, skeleton pulse;
+ * FULL — title pages and folders grow out of the tapped card, circular theme reveal, petals, skeleton pulse;
  * REDUCED — only quiet fades (static skeletons, no flights or petals);
  * OFF — plain spinners and instant changes.
  */

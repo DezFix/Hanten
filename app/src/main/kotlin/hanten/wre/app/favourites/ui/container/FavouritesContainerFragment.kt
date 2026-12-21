@@ -34,6 +34,7 @@ import hanten.wre.app.core.ui.BaseFragment
 import hanten.wre.app.core.ui.util.ActionModeListener
 import hanten.wre.app.core.ui.util.RecyclerViewOwner
 import hanten.wre.app.core.util.ext.addMenuProvider
+import hanten.wre.app.core.util.ext.isAnimationsEnabled
 import hanten.wre.app.core.util.ext.observe
 import hanten.wre.app.databinding.FragmentFavouritesContainerBinding
 import hanten.wre.app.favourites.ui.list.FavouritesListFragment
@@ -116,7 +117,7 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 		}
 	}
 
-	override fun onFolderClick(category: FavouriteCategory) = router.openFavorites(category)
+	override fun onFolderClick(category: FavouriteCategory, view: View) = router.openFavorites(category, view)
 
 	override fun onFolderLongClick(category: FavouriteCategory): Boolean {
 		router.openFavoriteCategoryEdit(category.id)
@@ -177,9 +178,18 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 
 	private fun onModeChanged(isFolders: Boolean) {
 		val binding = viewBinding ?: return
+		val incoming = if (isFolders) binding.recyclerFolders else binding.containerAll
+		val isSwitched = binding.root.isLaidOut && !incoming.isVisible
 		binding.recyclerFolders.isVisible = isFolders
 		binding.containerAll.isVisible = !isFolders
 		binding.layoutListControls.isVisible = !isFolders
+		incoming.animate().cancel()
+		if (isSwitched && binding.root.context.isAnimationsEnabled) {
+			incoming.alpha = 0f
+			incoming.animate().alpha(1f).setDuration(MODE_FADE_DURATION).start()
+		} else {
+			incoming.alpha = 1f
+		}
 		if (!isFolders && childFragmentManager.findFragmentByTag(TAG_ALL) == null) {
 			childFragmentManager.commit {
 				replace(R.id.container_all, FavouritesListFragment.newInstance(FavouritesListFragment.NO_ID), TAG_ALL)
@@ -190,6 +200,7 @@ class FavouritesContainerFragment : BaseFragment<FragmentFavouritesContainerBind
 	private companion object {
 
 		const val TAG_ALL = "all_titles"
+		const val MODE_FADE_DURATION = 180L
 	}
 
 	override fun onSortOrderChanged(order: ListSortOrder?) {

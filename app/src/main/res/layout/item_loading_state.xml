@@ -6,11 +6,22 @@
 	android:layout_height="match_parent"
 	android:paddingBottom="?actionBarSize">
 
-	<LinearLayout
+	<FrameLayout
 		android:id="@+id/layout_skeleton"
 		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:importantForAccessibility="noHideDescendants">
+
+	<hanten.wre.app.list.ui.adapter.SkeletonGridView
+		android:id="@+id/view_skeleton_grid"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:visibility="gone" />
+
+	<LinearLayout
+		android:id="@+id/layout_skeleton_rows"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:importantForAccessibility="noHideDescendants"
 		android:orientation="vertical"
 		android:paddingHorizontal="16dp"
 		android:paddingTop="12dp">
@@ -220,6 +231,7 @@
 			</LinearLayout>
 		</LinearLayout>
 	</LinearLayout>
+	</FrameLayout>
 
 	<com.google.android.material.progressindicator.CircularProgressIndicator
 		android:id="@+id/progress"

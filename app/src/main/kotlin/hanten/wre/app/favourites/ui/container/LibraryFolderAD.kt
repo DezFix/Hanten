@@ -1,6 +1,7 @@
 package hanten.wre.app.favourites.ui.container
 
 import android.content.res.ColorStateList
+import android.view.View
 import androidx.core.graphics.drawable.toDrawable
 import androidx.appcompat.R as appcompatR
 import androidx.core.view.isVisible
@@ -22,7 +23,7 @@ data object NewFolderItem : ListModel {
 
 interface LibraryFolderListener {
 
-	fun onFolderClick(category: FavouriteCategory)
+	fun onFolderClick(category: FavouriteCategory, view: View)
 
 	fun onFolderLongClick(category: FavouriteCategory): Boolean
 
@@ -48,10 +49,12 @@ private fun libraryFolderAD(
 		it.fallbackDrawable = emptyTile
 		// a cover that failed to load is just an empty slot here, not a dark red tile
 		it.errorDrawable = emptyTile
+		// small tiles pulsing out of step look like flicker
+		it.placeholderDrawable = emptyTile
 	}
 	val accent = context.getThemeColor(appcompatR.attr.colorPrimary)
 	val strokeWidth = (2 * context.resources.displayMetrics.density).toInt()
-	itemView.setOnClickListener { listener.onFolderClick(item.category) }
+	itemView.setOnClickListener { listener.onFolderClick(item.category, it) }
 	itemView.setOnLongClickListener { listener.onFolderLongClick(item.category) }
 
 	bind {
