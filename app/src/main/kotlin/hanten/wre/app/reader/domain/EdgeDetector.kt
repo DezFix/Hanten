@@ -58,18 +58,8 @@ class EdgeDetector(private val context: Context) {
 								async { detectTopBottomEdge(fullBitmap, size, sampleSize, isTop = false) },
 							).awaitAll()
 						}
-						var hasEdges = false
-						for (edge in edges) {
-							if (edge > 0) {
-								hasEdges = true
-							} else if (edge < 0) {
-								return@withContext null
-							}
-						}
-						if (hasEdges) {
-							Rect(edges[0], edges[1], size.x - edges[2], size.y - edges[3])
-						} else {
-							null
+						resolveBounds(size.x, size.y, edges[0], edges[1], edges[2], edges[3])?.let { (l, t, r, b) ->
+							Rect(l, t, r, b)
 						}
 					} finally {
 						fullBitmap.recycle()
@@ -209,6 +199,31 @@ class EdgeDetector(private val context: Context) {
 				abs(a.green - b.green) <= tolerance &&
 				abs(a.blue - b.blue) <= tolerance &&
 				abs(a.alpha - b.alpha) <= tolerance
+		}
+
+		/**
+		 * Combines the detected white fields into [left, top, right, bottom]; null if there is nothing to crop.
+		 * A negative side field means the page is mostly empty, it is left as is. A negative top/bottom field
+		 * only cancels the vertical crop: long webtoon pages often start with a large blank area,
+		 * which must not keep a white bar at the side.
+		 */
+		internal fun resolveBounds(
+			width: Int,
+			height: Int,
+			left: Int,
+			top: Int,
+			right: Int,
+			bottom: Int,
+		): IntArray? {
+			if (left < 0 || right < 0) {
+				return null
+			}
+			val cropTop = if (top < 0 || bottom < 0) 0 else top
+			val cropBottom = if (top < 0 || bottom < 0) 0 else bottom
+			if (left == 0 && right == 0 && cropTop == 0 && cropBottom == 0) {
+				return null
+			}
+			return intArrayOf(left, cropTop, width - right, height - cropBottom)
 		}
 
 		private fun Int.isNotWhite() = !isColorTheSame(this, Color.WHITE, COLOR_TOLERANCE)

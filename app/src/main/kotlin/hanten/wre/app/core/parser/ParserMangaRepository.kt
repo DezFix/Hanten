@@ -132,15 +132,21 @@ class ParserMangaRepository(
 				else -> it.isNotEmpty()
 			}
 		},
-		onFailure = {
-			when (it.cause) {
-				is CloudFlareProtectedException,
-				is AuthRequiredException,
-				is InteractiveActionRequiredException,
-				is ProxyConfigException -> true
-
-				else -> false
-			}
-		},
+		onFailure = { it.isUserActionRequired() },
 	)
 }
+
+/**
+ * The site is alive but needs the user (check page, sign in, proxy): another mirror would not help,
+ * and switching would hide the "resolve" button. The error may be thrown as is or wrapped.
+ */
+internal fun Throwable.isUserActionRequired(): Boolean = generateSequence(this) { it.cause }
+	.take(MAX_CAUSE_DEPTH)
+	.any {
+		it is CloudFlareProtectedException ||
+			it is AuthRequiredException ||
+			it is InteractiveActionRequiredException ||
+			it is ProxyConfigException
+	}
+
+private const val MAX_CAUSE_DEPTH = 8

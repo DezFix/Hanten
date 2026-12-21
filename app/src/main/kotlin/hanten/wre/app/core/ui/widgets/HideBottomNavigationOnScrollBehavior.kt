@@ -10,7 +10,7 @@ import androidx.core.view.ViewCompat
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.navigation.NavigationBarView
 import hanten.wre.app.R
-import hanten.wre.app.core.util.ext.getAnimationDuration
+import hanten.wre.app.core.util.ext.getAnimatorDuration
 import hanten.wre.app.core.util.ext.measureHeight
 
 class HideBottomNavigationOnScrollBehavior @JvmOverloads constructor(
@@ -98,7 +98,7 @@ class HideBottomNavigationOnScrollBehavior @JvmOverloads constructor(
 		offsetAnimator?.cancel()
 		offsetAnimator = ValueAnimator().apply {
 			interpolator = DecelerateInterpolator()
-			duration = child.context.getAnimationDuration(R.integer.config_shorterAnimTime)
+			duration = child.context.getAnimatorDuration(R.integer.config_shorterAnimTime)
 			addUpdateListener {
 				child.translationY = it.animatedValue as Float
 			}

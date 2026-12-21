@@ -20,6 +20,7 @@ import hanten.wre.app.R
 import hanten.wre.app.core.os.NetworkState
 import hanten.wre.app.core.ui.list.lifecycle.RecyclerViewLifecycleDispatcher
 import hanten.wre.app.core.util.ext.firstVisibleItemPosition
+import hanten.wre.app.core.util.ext.isAnimationsEnabled
 import hanten.wre.app.core.util.ext.observe
 import hanten.wre.app.core.util.ext.removeItemDecoration
 import hanten.wre.app.databinding.FragmentReaderWebtoonBinding
@@ -205,9 +206,9 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 	override fun onPullProgressTop(progress: Float) {
 		val binding = viewBinding ?: return
 		if (canGoPrev) {
-			binding.feedbackTop.setFeedbackText(getString(R.string.pull_to_prev_chapter))
+			binding.feedbackTop.setText(R.string.pull_to_prev_chapter)
 		} else {
-			binding.feedbackTop.setFeedbackText(getString(R.string.pull_top_no_prev))
+			binding.feedbackTop.setText(R.string.pull_top_no_prev)
 		}
 		binding.feedbackTop.updateFeedback(progress)
 	}
@@ -215,9 +216,9 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 	override fun onPullProgressBottom(progress: Float) {
 		val binding = viewBinding ?: return
 		if (canGoNext) {
-			binding.feedbackBottom.setFeedbackText(getString(R.string.pull_to_next_chapter))
+			binding.feedbackBottom.setText(R.string.pull_to_next_chapter)
 		} else {
-			binding.feedbackBottom.setFeedbackText(getString(R.string.pull_bottom_no_next))
+			binding.feedbackBottom.setText(R.string.pull_bottom_no_next)
 		}
 		binding.feedbackBottom.updateFeedback(progress)
 	}
@@ -254,6 +255,8 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 	}
 
 	private fun TextView.updateFeedback(progress: Float) {
+		// The finger drives the hint directly: a running fade would overwrite its alpha
+		animate().cancel()
 		val clamped = progress.coerceIn(0f, 1.2f)
 		this.alpha = clamped.coerceAtMost(1f)
 		this.scaleX = 0.9f + 0.1f * clamped.coerceAtMost(1f)
@@ -261,16 +264,11 @@ class WebtoonReaderFragment : BaseReaderFragment<FragmentReaderWebtoonBinding>()
 	}
 
 	private fun TextView.fadeOut() {
-		animate().alpha(0f).setDuration(150L).start()
-	}
-
-	private fun TextView.setFeedbackText(text: CharSequence) {
-		if (this.alpha <= 0f && text.isNotEmpty()) {
-			this.alpha = 0f
-			this.text = text
-			animate().alpha(1f).setDuration(120L).start()
+		if (alpha > 0f && context.isAnimationsEnabled) {
+			animate().alpha(0f).setDuration(150L).start()
 		} else {
-			this.text = text
+			animate().cancel()
+			alpha = 0f
 		}
 	}
 }

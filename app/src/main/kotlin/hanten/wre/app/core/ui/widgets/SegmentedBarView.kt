@@ -13,7 +13,7 @@ import androidx.annotation.ColorInt
 import androidx.annotation.FloatRange
 import androidx.collection.MutableFloatList
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import hanten.wre.app.core.util.ext.getAnimationDuration
+import hanten.wre.app.core.util.ext.getAnimatorDuration
 import hanten.wre.app.core.util.ext.isAnimationsEnabled
 import hanten.wre.app.core.util.ext.resolveDp
 import hanten.wre.app.parsers.util.replaceWith
@@ -95,7 +95,7 @@ class SegmentedBarView @JvmOverloads constructor(
 		updateSizes()
 		invalidate()
 		val animator = ValueAnimator.ofFloat(0f, 1f)
-		animator.duration = context.getAnimationDuration(android.R.integer.config_longAnimTime)
+		animator.duration = context.getAnimatorDuration(android.R.integer.config_longAnimTime)
 		animator.interpolator = FastOutSlowInInterpolator()
 		animator.addUpdateListener(this@SegmentedBarView)
 		animator.addListener(this@SegmentedBarView)

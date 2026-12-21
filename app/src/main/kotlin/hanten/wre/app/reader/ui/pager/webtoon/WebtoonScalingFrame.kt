@@ -21,7 +21,7 @@ import androidx.core.animation.doOnEnd
 import androidx.core.view.ViewConfigurationCompat
 import hanten.wre.app.R
 import hanten.wre.app.core.ui.widgets.ZoomControl
-import hanten.wre.app.core.util.ext.getAnimationDuration
+import hanten.wre.app.core.util.ext.getAnimatorDuration
 import kotlin.math.roundToInt
 
 private const val MAX_SCALE = 2.5f
@@ -281,7 +281,7 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 		val newScale = target.coerceIn(MIN_SCALE, MAX_SCALE)
 		animator?.cancel()
 		animator = ValueAnimator.ofFloat(scale, newScale).apply {
-			setDuration(context.getAnimationDuration(android.R.integer.config_shortAnimTime))
+			setDuration(context.getAnimatorDuration(android.R.integer.config_shortAnimTime))
 			interpolator = DecelerateInterpolator()
 			addUpdateListener { scaleChild(it.animatedValue as Float, halfWidth, halfHeight) }
 			doOnEnd { onPostScale(invalidateLayout = false) }
@@ -308,12 +308,17 @@ class WebtoonScalingFrame @JvmOverloads constructor(
 
 		override fun onDoubleTap(e: MotionEvent): Boolean {
 			val newScale = if (scale != 1f) 1f else MAX_SCALE * 0.8f
-			ValueAnimator.ofFloat(scale, newScale).run {
+			// The event is recycled before the animation ends
+			val focusX = e.x
+			val focusY = e.y
+			animator?.cancel()
+			animator = ValueAnimator.ofFloat(scale, newScale).apply {
 				interpolator = AccelerateDecelerateInterpolator()
-				duration = context.getAnimationDuration(R.integer.config_defaultAnimTime)
+				duration = context.getAnimatorDuration(R.integer.config_defaultAnimTime)
 				addUpdateListener {
-					scaleChild(it.animatedValue as Float, e.x, e.y)
+					scaleChild(it.animatedValue as Float, focusX, focusY)
 				}
+				doOnEnd { onPostScale(invalidateLayout = false) }
 				start()
 			}
 			return true

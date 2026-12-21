@@ -8,7 +8,7 @@ import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
-import hanten.wre.app.core.util.ext.animatorDurationScale
+import hanten.wre.app.core.util.ext.getAnimatorDuration
 import hanten.wre.app.core.util.ext.measureWidth
 import kotlin.math.hypot
 
@@ -16,10 +16,7 @@ class BubbleAnimator(
 	private val bubble: View,
 ) {
 
-	private val animationDuration = (
-		bubble.resources.getInteger(android.R.integer.config_shortAnimTime) *
-			bubble.context.animatorDurationScale
-		).toLong()
+	private val animationDuration = bubble.context.getAnimatorDuration(android.R.integer.config_shortAnimTime)
 	private var animator: Animator? = null
 	private var isHiding = false
 

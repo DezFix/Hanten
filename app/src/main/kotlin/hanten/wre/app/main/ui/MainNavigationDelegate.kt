@@ -17,6 +17,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.transition.Fade
+import androidx.transition.Transition
 import com.google.android.material.navigation.NavigationBarView
 import com.google.android.material.navigationrail.NavigationRailView
 import com.google.android.material.transition.MaterialFadeThrough
@@ -31,6 +33,7 @@ import hanten.wre.app.today.ui.TodayFragment
 import hanten.wre.app.R
 import hanten.wre.app.bookmarks.ui.AllBookmarksFragment
 import hanten.wre.app.core.nav.AppRouter
+import hanten.wre.app.core.prefs.AnimationLevel
 import hanten.wre.app.core.prefs.AppSettings
 import hanten.wre.app.core.prefs.NavItem
 import hanten.wre.app.core.ui.util.RecyclerViewOwner
@@ -50,6 +53,7 @@ import java.util.LinkedList
 import com.google.android.material.R as materialR
 
 private const val TAG_PRIMARY = "primary"
+private const val TAB_TRANSITION_DURATION = 220L
 
 class MainNavigationDelegate(
 	private val navBar: NavigationBarView,
@@ -218,10 +222,11 @@ class MainNavigationDelegate(
 		val args = buildBundle(1) {
 			putBoolean(AppRouter.KEY_IS_BOTTOMTAB, true)
 		}
-		fragment.enterTransition = MaterialFadeThrough()
+		fragment.arguments = args
+		fragment.enterTransition = createEnterTransition()
 		fragmentManager.beginTransaction()
 			.setReorderingAllowed(true)
-			.replace(R.id.container, fragmentClass, args, TAG_PRIMARY)
+			.replace(R.id.container, fragment, TAG_PRIMARY)
 			.runOnCommit { onFragmentChanged(fragment, fromUser = false) }
 			.commit()
 	}
@@ -248,10 +253,11 @@ class MainNavigationDelegate(
 		val args = buildBundle(1) {
 			putBoolean(AppRouter.KEY_IS_BOTTOMTAB, true)
 		}
-		fragment.enterTransition = MaterialFadeThrough()
+		fragment.arguments = args
+		fragment.enterTransition = createEnterTransition()
 		fragmentManager.beginTransaction()
 			.setReorderingAllowed(true)
-			.replace(R.id.container, fragmentClass, args, TAG_PRIMARY)
+			.replace(R.id.container, fragment, TAG_PRIMARY)
 			.runOnCommit { onFragmentChanged(fragment, fromUser = true) }
 			.commit()
 		return true
@@ -281,6 +287,12 @@ class MainNavigationDelegate(
 		val classLoader = navBar.context.classLoader
 		return fragmentManager.fragmentFactory.instantiate(classLoader, fragmentClass.name)
 	}
+
+	private fun createEnterTransition(): Transition? = when (AnimationLevel.effective(navBar.context, settings)) {
+		AnimationLevel.FULL -> MaterialFadeThrough()
+		AnimationLevel.REDUCED -> Fade()
+		AnimationLevel.OFF -> null
+	}?.setDuration(TAB_TRANSITION_DURATION)
 
 	private fun observeSettings(lifecycleOwner: LifecycleOwner) {
 		settings.observe(AppSettings.KEY_TRACKER_ENABLED, AppSettings.KEY_SUGGESTIONS, AppSettings.KEY_NAV_LABELS)

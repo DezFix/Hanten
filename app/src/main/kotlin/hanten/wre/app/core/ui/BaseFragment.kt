@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
+import androidx.core.view.ViewGroupCompat
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import dagger.hilt.android.EntryPointAccessors
@@ -45,6 +46,8 @@ abstract class BaseFragment<B : ViewBinding> :
 	final override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
 		ViewCompat.setOnApplyWindowInsetsListener(view, this)
+		// Fragment transitions move the whole screen, not every list item on its own
+		(view as? ViewGroup)?.let { ViewGroupCompat.setTransitionGroup(it, true) }
 		onViewBindingCreated(requireViewBinding(), savedInstanceState)
 	}
 

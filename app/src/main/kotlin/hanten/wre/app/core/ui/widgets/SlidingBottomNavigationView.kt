@@ -19,7 +19,7 @@ import androidx.interpolator.view.animation.FastOutLinearInInterpolator
 import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import com.google.android.material.bottomnavigation.BottomNavigationMenuView
 import com.google.android.material.navigation.NavigationBarView
-import hanten.wre.app.core.util.ext.applySystemAnimatorScale
+import hanten.wre.app.core.util.ext.isAnimationsEnabled
 import hanten.wre.app.core.util.ext.measureHeight
 import kotlin.math.max
 import com.google.android.material.R as materialR
@@ -50,7 +50,8 @@ class SlidingBottomNavigationView @JvmOverloads constructor(
 		set(value) {
 			behavior.isPinned = value
 			if (value) {
-				translationX = 0f
+				// Stay on screen if it was scrolled away when it got pinned
+				translationY = 0f
 			}
 		}
 
@@ -132,7 +133,8 @@ class SlidingBottomNavigationView @JvmOverloads constructor(
 	}
 
 	fun show() {
-		if (currentState == STATE_UP) {
+		// It may also be scrolled away by the behavior while the state is still "up"
+		if (currentState == STATE_UP && translationY == 0f) {
 			return
 		}
 		currentAnimator?.cancel()
@@ -177,8 +179,7 @@ class SlidingBottomNavigationView @JvmOverloads constructor(
 		currentAnimator = animate()
 			.translationY(targetY)
 			.setInterpolator(interpolator)
-			.setDuration(duration)
-			.applySystemAnimatorScale(context)
+			.setDuration(if (context.isAnimationsEnabled) duration else 0L)
 			.setListener(
 				object : AnimatorListenerAdapter() {
 					override fun onAnimationEnd(animation: Animator) {

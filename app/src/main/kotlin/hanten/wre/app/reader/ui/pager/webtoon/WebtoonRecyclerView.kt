@@ -236,14 +236,12 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 					triggered = true
 				}
 				pullProgressTop = 0f
-				pullListener.onPullProgressTop(0f)
 			} else if (direction == DIRECTION_BOTTOM) {
 				if (pullProgressBottom >= pullThreshold) {
 					pullListener.onPullTriggeredBottom()
 					triggered = true
 				}
 				pullProgressBottom = 0f
-				pullListener.onPullProgressBottom(0f)
 			}
 			if (!triggered) {
 				pullListener.onPullCancelled()

@@ -16,7 +16,7 @@ import hanten.wre.app.core.prefs.ProgressIndicatorMode.CHAPTERS_READ
 import hanten.wre.app.core.prefs.ProgressIndicatorMode.NONE
 import hanten.wre.app.core.prefs.ProgressIndicatorMode.PERCENT_LEFT
 import hanten.wre.app.core.prefs.ProgressIndicatorMode.PERCENT_READ
-import hanten.wre.app.core.util.ext.getAnimationDuration
+import hanten.wre.app.core.util.ext.getAnimatorDuration
 import hanten.wre.app.list.domain.ReadingProgress
 import hanten.wre.app.list.domain.ReadingProgress.Companion.PROGRESS_NONE
 
@@ -28,7 +28,7 @@ class ReadingProgressView @JvmOverloads constructor(
 
 	private val percentPattern = context.getString(R.string.percent_string_pattern)
 	private var percentAnimator: ValueAnimator? = null
-	private val animationDuration = context.getAnimationDuration(android.R.integer.config_shortAnimTime)
+	private val animationDuration = context.getAnimatorDuration(android.R.integer.config_shortAnimTime)
 
 	@StyleRes
 	private val drawableStyle: Int
@@ -104,13 +104,11 @@ class ReadingProgressView @JvmOverloads constructor(
 			progress = value
 			return
 		}
-		percentAnimator?.cancel()
 		val currentPercent = currentDrawable.percent.coerceAtLeast(0f)
-		progress = value.copy(percent = currentPercent)
-		percentAnimator = ValueAnimator.ofFloat(
-			currentDrawable.percent.coerceAtLeast(0f),
-			value.percent,
-		).apply {
+		// Sets the final value and text at once; only the arc is animated
+		progress = value
+		currentDrawable.percent = currentPercent
+		percentAnimator = ValueAnimator.ofFloat(currentPercent, value.percent).apply {
 			duration = animationDuration
 			interpolator = AccelerateDecelerateInterpolator()
 			addUpdateListener(this@ReadingProgressView)

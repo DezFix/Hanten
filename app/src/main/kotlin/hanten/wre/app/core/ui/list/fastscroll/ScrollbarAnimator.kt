@@ -7,17 +7,14 @@ import android.view.ViewPropertyAnimator
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import hanten.wre.app.R
-import hanten.wre.app.core.util.ext.animatorDurationScale
+import hanten.wre.app.core.util.ext.getAnimatorDuration
 
 class ScrollbarAnimator(
 	private val scrollbar: View,
 	private val scrollbarPaddingEnd: Float,
 ) {
 
-	private val animationDuration = (
-		scrollbar.resources.getInteger(R.integer.config_defaultAnimTime) *
-			scrollbar.context.animatorDurationScale
-		).toLong()
+	private val animationDuration = scrollbar.context.getAnimatorDuration(R.integer.config_defaultAnimTime)
 	private var animator: ViewPropertyAnimator? = null
 	private var isHiding = false
 

@@ -23,7 +23,6 @@ import android.net.ConnectivityManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-import android.view.ViewPropertyAnimator
 import android.webkit.CookieManager
 import android.webkit.WebView
 import androidx.activity.result.ActivityResultLauncher
@@ -40,11 +39,14 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.coroutineScope
+import androidx.preference.PreferenceManager
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import androidx.work.CoroutineWorker
 import hanten.wre.app.BuildConfig
 import hanten.wre.app.R
+import hanten.wre.app.core.prefs.AnimationLevel
+import hanten.wre.app.core.prefs.AppSettings
 import hanten.wre.app.main.ui.MainActivity
 import hanten.wre.app.parsers.util.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
@@ -114,13 +116,21 @@ fun SyncResult.onError(error: Throwable) {
 val Context.animatorDurationScale: Float
 	get() = Settings.Global.getFloat(this.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
 
+/** False when animations are removed in the system settings or switched off in the app («Анимации»). */
 val Context.isAnimationsEnabled: Boolean
-	get() = animatorDurationScale > 0f
+	get() = animatorDurationScale > 0f &&
+		PreferenceManager.getDefaultSharedPreferences(this)
+			.getString(AppSettings.KEY_ANIMATIONS, null) != AnimationLevel.OFF.name
 
-fun ViewPropertyAnimator.applySystemAnimatorScale(context: Context): ViewPropertyAnimator = apply {
-	this.duration = (this.duration * context.animatorDurationScale).toLong()
+/**
+ * Duration for the platform animators. They apply the system animation scale themselves,
+ * so it must not be applied here a second time.
+ */
+fun Context.getAnimatorDuration(@IntegerRes resId: Int): Long {
+	return if (isAnimationsEnabled) resources.getInteger(resId).toLong() else 0L
 }
 
+/** Duration with the system scale applied: for the code that does not use the platform animators (e.g. crossfade). */
 fun Context.getAnimationDuration(@IntegerRes resId: Int): Long {
 	return (resources.getInteger(resId) * animatorDurationScale).roundToLong()
 }
