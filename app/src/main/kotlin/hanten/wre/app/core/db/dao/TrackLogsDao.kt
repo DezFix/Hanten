@@ -42,7 +42,9 @@ abstract class TrackLogsDao : MangaQueryBuilder.ConditionCallback {
 	@Query("DELETE FROM track_logs WHERE manga_id NOT IN (SELECT manga_id FROM tracks)")
 	abstract suspend fun gc()
 
-	@Query("DELETE FROM track_logs WHERE id IN (SELECT id FROM track_logs ORDER BY created_at DESC LIMIT 0 OFFSET :size)")
+	// By id (when the entry was added), not created_at: that one is the chapter release date, which may be old.
+	// LIMIT -1 = no limit; SQLite doesn't allow OFFSET without LIMIT
+	@Query("DELETE FROM track_logs WHERE id IN (SELECT id FROM track_logs ORDER BY id DESC LIMIT -1 OFFSET :size)")
 	abstract suspend fun trim(size: Int)
 
 	@Query("SELECT COUNT(*) FROM track_logs")

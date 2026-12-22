@@ -176,8 +176,7 @@ class DownloadsViewModel @Inject constructor(
 			}
 			for (item in novelItems.value) {
 				if (item.selectionId in ids) {
-					item.workId?.let(novelDownloadScheduler::cancel)
-					downloadQueueRepository.removeFromQueueByManga(item.mangaId)
+					novelDownloadScheduler.cancel(item.mangaId)
 				}
 			}
 			onActionDone.call(ReversibleAction(R.string.downloads_cancelled, null))
@@ -364,9 +363,9 @@ class DownloadsViewModel @Inject constructor(
 		}
 	}
 
-	fun cancelNovel(id: UUID) {
+	fun cancelNovel(item: NovelDownloadItemModel) {
 		launchJob(Dispatchers.IO) {
-			novelDownloadScheduler.cancel(id)
+			novelDownloadScheduler.cancel(item.mangaId)
 		}
 	}
 

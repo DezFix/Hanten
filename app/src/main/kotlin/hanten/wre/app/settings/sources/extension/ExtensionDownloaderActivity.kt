@@ -82,8 +82,26 @@ class ExtensionDownloaderActivity : BaseActivity<ActivityExtensionDownloaderBind
             ?: return
 
         if (repoUrl.isNotBlank()) {
-            viewModel.addRepo(repoUrl)
+            showAddRepoDialog(repoUrl.trim())
         }
+    }
+
+    /** The link may come from any web page, so the repository is added only after the user agrees. */
+    private fun showAddRepoDialog(url: String) {
+        MaterialAlertDialogBuilder(this)
+            .setMessage(getString(R.string.extension_repo_add_confirm, url))
+            .setPositiveButton(R.string.add_extension_repo) { _, _ ->
+                consumeLink()
+                viewModel.addRepo(url)
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> consumeLink() }
+            .setOnCancelListener { consumeLink() }
+            .show()
+    }
+
+    /** Do not ask again after the screen is recreated */
+    private fun consumeLink() {
+        intent?.data = null
     }
 
     private fun showDeleteRepoDialog(repo: ExternalExtensionRepo) {

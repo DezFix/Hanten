@@ -20,6 +20,7 @@ import hanten.wre.app.core.prefs.AppSettings
 import hanten.wre.app.core.util.ext.awaitWorkInfosByTag
 import hanten.wre.app.core.util.ext.printStackTraceDebug
 import hanten.wre.app.download.data.repository.DownloadQueueRepository
+import hanten.wre.app.download.domain.selectNextItem
 import hanten.wre.app.novel.data.offline.NovelDownloadScheduler
 import hanten.wre.app.novel.data.offline.NovelDownloadWorker
 import hanten.wre.app.parsers.util.runCatchingCancellable
@@ -67,10 +68,7 @@ class DownloadSchedulerWorker @AssistedInject constructor(
                 return@runCatchingCancellable Result.success()
             }
 
-            val nextItem = queue.firstOrNull { 
-                if (it.isPaused && !force) return@firstOrNull false
-                if (force) return@firstOrNull true
-
+            val nextItem = selectNextItem(queue, force) {
                 val requiresOffPeak = it.offPeakOnly
                 val requiresCharging = it.charging_only
                 val requiresWifi = it.wifiOnly

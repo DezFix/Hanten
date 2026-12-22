@@ -53,6 +53,7 @@ import hanten.wre.app.tracker.domain.UpdatesListQuickFilter
 import hanten.wre.app.tracker.domain.model.MangaTracking
 import hanten.wre.app.tracker.work.TrackWorker
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
 /**
@@ -81,6 +82,9 @@ class UpdatesViewModel @Inject constructor(
 	private val tracks = quickFilter.appliedOptions.combineWithSettings().flatMapLatest { filterOptions ->
 		repository.observeUpdatedManga(limit = 0, filterOptions = filterOptions)
 	}
+
+	/** Ready «chapters info» lines: the list is rebuilt on every change, reading all chapters each time is slow */
+	private val chaptersInfoCache = ConcurrentHashMap<Long, Pair<ChaptersInfoKey, String>>()
 
 	override val content = combine(
 		tracks,
@@ -194,6 +198,10 @@ class UpdatesViewModel @Inject constructor(
 
 	/** «Глава 312–317 · 6 новых глав · Читаешь: Глава 310» from the stored chapter list */
 	private suspend fun chaptersInfo(track: MangaTracking, history: MangaHistory?): String {
+		val key = ChaptersInfoKey(track.lastChapterId, track.lastChapterDate, track.newChapters, history?.chapterId)
+		chaptersInfoCache[track.manga.id]?.let { (cachedKey, info) ->
+			if (cachedKey == key) return info
+		}
 		val res = context.resources
 		val count = res.getQuantityStringSafe(R.plurals.new_chapters, track.newChapters, track.newChapters)
 		val manga = mangaDataRepository.findMangaById(track.manga.id, withChapters = true) ?: return count
@@ -207,7 +215,7 @@ class UpdatesViewModel @Inject constructor(
 			history?.let { all.findById(it.chapterId) }?.let {
 				append(" · ").append(res.getString(R.string.new_chapters_stopped_at, shortTitle(it)))
 			}
-		}
+		}.also { chaptersInfoCache[track.manga.id] = key to it }
 	}
 
 	private fun chaptersRange(first: MangaChapter?, last: MangaChapter?): String? {
@@ -230,4 +238,11 @@ class UpdatesViewModel @Inject constructor(
 			chapter.getLocalizedTitle(context.resources)
 		}
 	}
+
+	private data class ChaptersInfoKey(
+		val lastChapterId: Long,
+		val lastChapterDate: Instant?,
+		val newChapters: Int,
+		val historyChapterId: Long?,
+	)
 }

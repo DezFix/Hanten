@@ -261,7 +261,7 @@ class DownloadsActivity : BaseActivity<ActivityDownloadsBinding>(),
 	}
 
 	override fun onCancelNovelClick(item: NovelDownloadItemModel) {
-		item.workId?.let(viewModel::cancelNovel)
+		viewModel.cancelNovel(item)
 	}
 
 	override fun onPauseNovelClick(item: NovelDownloadItemModel) {

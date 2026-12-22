@@ -918,6 +918,7 @@
     
 <string name="extension_repo_add_success">Репозиторий добавлен</string>
     
+<string name="extension_repo_add_confirm">Добавить репозиторий расширений?\n\n%s\n\nДобавляйте только те, которым доверяете.</string>
 <string name="extension_repo_remove_confirm">Удалить %s?</string>
     
 <string name="extension_repos_empty">Репозитории не добавлены. Добавьте URL репозитория выше, чтобы просматривать расширения.</string>

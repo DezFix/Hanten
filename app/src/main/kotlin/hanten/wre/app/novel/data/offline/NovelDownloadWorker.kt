@@ -33,7 +33,12 @@ import hanten.wre.app.R
 import hanten.wre.app.core.parser.MangaDataRepository
 import hanten.wre.app.core.parser.MangaRepository
 import hanten.wre.app.download.data.repository.DownloadQueueRepository
+import hanten.wre.app.download.domain.mergeChaptersIds
+import hanten.wre.app.core.util.ext.awaitUniqueWorkInfoByName
+import hanten.wre.app.core.util.ext.awaitWorkInfosByTag
+import hanten.wre.app.core.util.ext.getWorkInputData
 import hanten.wre.app.core.util.ext.toFileNameSafe
+import hanten.wre.app.core.util.ext.trySetForeground
 import hanten.wre.app.local.data.LocalMangaRepository
 import hanten.wre.app.core.util.ext.printStackTraceDebug
 import hanten.wre.app.download.ui.worker.DownloadSchedulerWorker
@@ -42,7 +47,6 @@ import hanten.wre.app.parsers.util.runCatchingCancellable
 import java.io.File
 import java.io.IOException
 import java.net.URI
-import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
@@ -59,7 +63,8 @@ class NovelDownloadWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
 	override suspend fun doWork(): Result {
-		setForeground(getForegroundInfo())
+		// Android 12+ may forbid this for a work started in background: keep downloading as a regular work
+		trySetForeground()
 		val mangaId = inputData.getLong(KEY_MANGA_ID, 0L)
 		return try {
 			val chapterIds = inputData.getLongArray(KEY_CHAPTER_IDS)?.toList().orEmpty()
@@ -103,7 +108,7 @@ class NovelDownloadWorker @AssistedInject constructor(
 				return failAndPause(mangaId)
 			}
 			exportEpub(manga)
-			downloadQueueRepository.removeFromQueueByManga(manga.id)
+			downloadQueueRepository.removeCompleted(manga.id, chapterIds.toLongArray())
 			Result.success()
 		} catch (e: CancellationException) {
 			throw e
@@ -246,30 +251,42 @@ class NovelDownloadScheduler @Inject constructor(
 		)
 	}
 
-	/** Stops the running work and puts the whole novel back into the queue as paused. */
+	/** Stops the running work and puts the chapters it was downloading back into the queue as paused. */
 	suspend fun pause(manga: Manga) {
-		workManager.cancelUniqueWork(NovelDownloadWorker.uniqueName(manga.id))
-		val existing = downloadQueueRepository.getQueue().filter { it.mangaId == manga.id }
-		if (existing.isNotEmpty()) {
-			existing.forEach { downloadQueueRepository.updatePaused(it.id, true) }
-			return
-		}
-		val chapters = manga.chapters ?: return
-		if (chapters.isEmpty()) return
+		val uniqueName = NovelDownloadWorker.uniqueName(manga.id)
+		val inputs = workManager.awaitUniqueWorkInfoByName(uniqueName)
+			.filterNot { it.state.isFinished }
+			.mapNotNull { workManager.getWorkInputData(it.id) }
+		downloadQueueRepository.getQueue()
+			.filter { it.mangaId == manga.id }
+			.forEach { downloadQueueRepository.updatePaused(it.id, true) }
+		// Chapters that are already in the queue are skipped there
 		downloadQueueRepository.addToQueue(
 			manga = manga,
-			chaptersIds = chapters.map { it.id }.toLongArray(),
+			chaptersIds = mergeChaptersIds(inputs.map { it.getLongArray(NovelDownloadWorker.KEY_CHAPTER_IDS) }),
+			wifiOnly = inputs.none { it.getBoolean(NovelDownloadWorker.KEY_ALLOW_METERED, false) },
 			isPaused = true,
 		)
+		workManager.cancelUniqueWork(uniqueName)
 	}
 
 	fun observeWorks(): Flow<List<WorkInfo>> = workManager.getWorkInfosByTagFlow(NovelDownloadWorker.TAG)
 
-	fun cancel(id: UUID) {
-		workManager.cancelWorkById(id)
+	/** The queue row goes first, otherwise the scheduler would start the cancelled download again. */
+	suspend fun cancel(mangaId: Long) {
+		downloadQueueRepository.removeFromQueueByManga(mangaId)
+		workManager.cancelUniqueWork(NovelDownloadWorker.uniqueName(mangaId))
 	}
 
-	fun cancelAll() {
+	/** Cancels all novels being downloaded; titles still waiting in the queue stay there. */
+	suspend fun cancelAll() {
+		workManager.awaitWorkInfosByTag(NovelDownloadWorker.TAG)
+			.filterNot { it.state.isFinished }
+			.flatMap { it.tags }
+			.filter { it.startsWith(NovelDownloadWorker.TAG_MANGA_PREFIX) }
+			.mapNotNull { it.removePrefix(NovelDownloadWorker.TAG_MANGA_PREFIX).toLongOrNull() }
+			.distinct()
+			.forEach { downloadQueueRepository.removeFromQueueByManga(it) }
 		workManager.cancelAllWorkByTag(NovelDownloadWorker.TAG)
 	}
 }

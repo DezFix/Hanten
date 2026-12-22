@@ -908,6 +908,7 @@
     
 <string name="extension_repo_add_success">Repository added</string>
     
+<string name="extension_repo_add_confirm">Додати репозиторій розширень?\n\n%s\n\nДодавайте лише ті, яким довіряєте.</string>
 <string name="extension_repo_remove_confirm">Remove %s?</string>
     
 <string name="extension_repos_empty">No repositories added. Add a repository URL above to browse extensions.</string>

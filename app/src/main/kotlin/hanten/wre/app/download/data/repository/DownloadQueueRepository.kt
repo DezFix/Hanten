@@ -6,6 +6,7 @@ import hanten.wre.app.core.db.dao.MangaDao
 import hanten.wre.app.core.db.entity.toEntity
 import hanten.wre.app.download.data.dao.DownloadQueueDao
 import hanten.wre.app.download.data.entity.DownloadQueueEntity
+import hanten.wre.app.download.domain.findCompletedItems
 import hanten.wre.app.download.ui.worker.DownloadSchedulerWorker
 import kotlinx.coroutines.flow.Flow
 import hanten.wre.app.parsers.model.Manga
@@ -62,7 +63,8 @@ class DownloadQueueRepository @Inject constructor(
         val entity = downloadQueueDao.getAll().find { it.id == id } ?: return
         downloadQueueDao.update(entity.copy(isPaused = isPaused))
         if (!isPaused) {
-            DownloadSchedulerWorker.enqueue(workManager, force = true)
+            // Not forced: resuming one item must not start another one or ignore «Wi-Fi only»
+            DownloadSchedulerWorker.enqueue(workManager)
         }
     }
 
@@ -72,6 +74,12 @@ class DownloadQueueRepository @Inject constructor(
 
     suspend fun removeFromQueueByManga(mangaId: Long) {
         downloadQueueDao.deleteByManga(mangaId)
+    }
+
+    suspend fun removeCompleted(mangaId: Long, chaptersIds: LongArray) {
+        findCompletedItems(downloadQueueDao.getAll(), mangaId, chaptersIds).forEach {
+            downloadQueueDao.delete(it.id)
+        }
     }
 
     suspend fun updateQueueOrder(ids: List<Long>) {

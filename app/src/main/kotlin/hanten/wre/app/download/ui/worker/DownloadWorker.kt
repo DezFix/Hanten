@@ -53,6 +53,7 @@ import hanten.wre.app.core.util.ext.printStackTraceDebug
 import hanten.wre.app.core.util.ext.toFileOrNull
 import hanten.wre.app.core.util.ext.toMimeType
 import hanten.wre.app.core.util.ext.toMimeTypeOrNull
+import hanten.wre.app.core.util.ext.trySetForeground
 import hanten.wre.app.core.util.ext.withTicker
 import hanten.wre.app.core.util.ext.writeAllCancellable
 import hanten.wre.app.core.util.progress.RealtimeEtaEstimator
@@ -135,7 +136,8 @@ class DownloadWorker @AssistedInject constructor(
 
 	override suspend fun doWork(): Result {
 		Log.d("DownloadWorker", "Starting work for mangaId: ${task.mangaId}, taskId: $id")
-		setForeground(getForegroundInfo())
+		// Android 12+ may forbid this for a work started in background: keep downloading as a regular work
+		trySetForeground()
 		val manga = mangaDataRepository.findMangaById(task.mangaId, withChapters = true) ?: run {
 			Log.e("DownloadWorker", "Manga not found: ${task.mangaId}")
 			return Result.failure()
