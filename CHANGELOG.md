@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on "Keep a Changelog" and follows semantic versioning where possible.
 
+## Не выпущено
+
+### Исправлено
+- Com-X и другие источники с проверкой: вместо «Контент не найден или был удален» снова появляется кнопка
+  «Пройти проверку». Приложение не узнавало страницу проверки, если сайт присылал её сжатой.
+
 ## 3.0.5
 
 ### Исправлено

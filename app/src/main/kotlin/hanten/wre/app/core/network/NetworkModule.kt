@@ -81,8 +81,7 @@ interface NetworkModule {
             installExtraCertificates(contextProvider.get())
             cache(cache)
             //addInterceptor(GZipInterceptor())
-            addInterceptor(BrotliInterceptor)
-            addInterceptor(CloudFlareInterceptor())
+            addProtectionDetector()
             addInterceptor(RateLimitInterceptor())
             if (BuildConfig.DEBUG) {
                 addInterceptor(CurlLoggingInterceptor())
@@ -113,4 +112,13 @@ interface NetworkModule {
         }
 
     }
+}
+
+/**
+ * The detector looks for the check page in the response text, so it must wrap the decompressor and not vice versa:
+ * inside of it, a gzip/br body is still packed, and a check page looked like a plain 404.
+ */
+internal fun OkHttpClient.Builder.addProtectionDetector() = apply {
+    addInterceptor(CloudFlareInterceptor())
+    addInterceptor(BrotliInterceptor)
 }
