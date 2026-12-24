@@ -597,7 +597,7 @@ class MyWorker @AssistedInject constructor(
 - **Releases (auto-update):** https://github.com/DezFix/Hanten/releases
 - **Parsers Repo:** https://github.com/DezFix/hanten-parsers
 - **Upstream:** Kotatsu https://github.com/KotatsuApp/Kotatsu • Futon https://github.com/AppFuton/Futon
-- **CI/CD Setup:** See [CI.md](./CI.md)
+- **CI/CD Setup:** See [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md)
 - **Contributing:** See [CONTRIBUTING.md](./CONTRIBUTING.md)
 
 ---

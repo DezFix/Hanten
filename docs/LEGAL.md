@@ -1,36 +1,29 @@
-# Правовая позиция Hanten
+# Legal position
 
-Коротко: приложение не хранит и не распространяет чужой контент.
+**English** · [Русский](LEGAL.ru.md)
 
-## Что делает приложение
+In short: the app does not store or distribute other people's content.
 
-- Hanten — клиент для чтения. Он открывает страницы, которые уже опубликованы
-  на сторонних сайтах, и показывает их в удобном виде.
-- Источники — это описания сайтов, а не копии их контента. Приложение не
-  поставляет главы, книги, изображения или обложки вместе с APK.
-- Приложение не обходит платный доступ, авторизацию, DRM и не выдаёт платный
-  контент за бесплатный.
+## What the app does
 
-## Ответственность
+- Hanten is a reading client. It opens pages already published on third-party sites and shows them in a convenient form.
+- Sources are descriptions of sites, not copies of their content. No chapters, books, images or covers come with the APK.
+- The app does not bypass paid access, sign-in or DRM and does not pass off paid content as free.
 
-- Права на контент принадлежат авторам, переводчикам и правообладателям.
-- Претензии об удалении контента (DMCA и аналогичные) направляются владельцам
-  сайтов, где этот контент размещён. Разработчики Hanten не связаны с такими
-  сайтами.
-- Пользователь сам выбирает источники и отвечает за соблюдение местных законов
-  и правил выбранных сайтов. Приложение не поощряет нарушение авторских прав.
+## Responsibility
 
-## Что можно удалить из проекта
+- The rights to the content belong to authors, translators and rights holders.
+- Requests to remove content (DMCA and similar) should go to the owners of the sites where it is hosted. The developers of Hanten are not affiliated with these sites.
+- Users choose the sources themselves and are responsible for following local laws and the rules of those sites. The app does not encourage copyright infringement.
 
-- Код, иконки, шрифты и другие собственные материалы Hanten — по обоснованному
-  запросу через issue в репозитории.
-- Ссылки на источники удаляются из каталога, если сайт прекратил работу,
-  распространяет вредоносный контент или нарушает закон.
+## What can be removed from the project
 
-## Релизный чеклист
+- Code, icons, fonts and other materials of Hanten itself: on a justified request through an issue in the repository.
+- A source is removed from the catalog if the site has closed, spreads malicious content or breaks the law.
 
-- В APK нет скачанных глав, книг, обложек и баз источников с контентом.
-- В приложении нет встроенных «обходных» источников с платным контентом.
-- README и экран «О приложении» содержат отказ от ответственности.
-- При добавлении источника проверяется, что парсер не ломает авторизацию,
-  платный доступ и DRM сайта.
+## Release checklist
+
+- The APK contains no downloaded chapters, books, covers or source databases with content.
+- The app has no built-in sources that bypass paid access.
+- The README and the **About** screen contain the disclaimer.
+- When a source is added, its parser is checked not to break the site's sign-in, paid access or DRM.

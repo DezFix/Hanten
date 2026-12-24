@@ -1,8 +1,6 @@
 # Changelog
 
-All notable changes to this project are documented in this file.
-
-The format is based on "Keep a Changelog" and follows semantic versioning where possible.
+[English](https://github.com/DezFix/Hanten/blob/devel/CHANGELOG.en.md) · **Русский**
 
 ## Не выпущено
 
