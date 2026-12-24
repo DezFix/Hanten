@@ -1,17 +1,31 @@
-## Hanten contribution guidelines
+# Contributing
 
-> **Hanten** — форк [Kotatsu](https://github.com/KotatsuApp/Kotatsu) и [Futon](https://github.com/AppFuton/Futon), пакет `hanten.wre.app`. Развивается на GitHub без Discord.
+**English** · [Русский](CONTRIBUTING.ru.md)
 
-+ Если хотите **исправить баг/фичу с issue** — назначьте её на себя и/или оставьте комментарий.
-+ Если хотите **новую фичу** — сначала откройте issue/discussion, чтобы согласовать.
-+ **Новые источники манги** — правятся не здесь, а в [DezFix/hanten-parsers](https://github.com/DezFix/hanten-parsers) (форк `Kotatsu-Redo/kotatsu-parsers-redo`).
-+ **Чат сообщества** — GitHub Discussions / Issues этого репо.
-+ **Обновления приложения** — доставляются напрямую из GitHub Releases (`Настройки → О программе → Проверить обновления`, `hanten.wre.app`).
+Bug reports, fixes and translations are welcome.
 
-Принципы:
+## Where to start
 
-+ **Производительность важнее красоты кода.**
-+ Не трогайте `README` и инфо-файлы без необходимости (кроме опечаток).
-+ Не добавляйте зависимости без нужды — размер APK критичен.
-+ Объясняйте изменения в PR.
-+ Сборка без Android Studio: `./gradlew assembleDebug` (JDK 17, compileSdk 36, minSdk 23).
+| You want to | What to do |
+|---|---|
+| Fix a bug from an issue | Assign it to yourself or leave a comment |
+| Add a feature | Open an issue first, so we can agree on it |
+| Add or fix a manga source | Go to [hanten-parsers](https://github.com/DezFix/hanten-parsers) |
+| Correct a translation | Edit `app/src/main/res/values*/strings.xml` |
+
+## Rules
+
+- **Performance matters more than beautiful code.**
+- **No needless dependencies.** The size of the APK matters.
+- **Explain your changes** in the pull request.
+- **Keep the documents in pairs.** If you change a document, change its copy in the other language too.
+
+## Before a pull request
+
+```bash
+./gradlew testDebugUnitTest lintDebug assembleDebug
+```
+
+You do not need Android Studio for this, only JDK 17 and Android SDK 36. Pull requests go to the `devel` branch. CI runs the same checks and attaches a debug APK.
+
+Code style and patterns are described in [AGENTS.md](AGENTS.md), the structure of the project in [Architecture](docs/ARCHITECTURE.md).
