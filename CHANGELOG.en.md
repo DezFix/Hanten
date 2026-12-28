@@ -4,7 +4,7 @@
 
 Changes since version 3.0.0. Earlier versions are described in the [Russian changelog](CHANGELOG.md).
 
-## Unreleased
+## 3.0.7
 
 ### Fixed
 - Downloads: a canceled novel no longer starts downloading again.
