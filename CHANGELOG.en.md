@@ -14,6 +14,8 @@ Changes since version 3.0.0. Earlier versions are described in the [Russian chan
 - The log of new chapter checks keeps the last 120 entries and does not grow forever.
 - An extension repository opened from a link on a site is added only after confirmation.
 - "New chapters": the list updates faster in a large library.
+- Notifications about new chapters arrive again: finished titles took up the whole background check queue,
+  so the other titles were never checked.
 
 ## 3.0.6
 

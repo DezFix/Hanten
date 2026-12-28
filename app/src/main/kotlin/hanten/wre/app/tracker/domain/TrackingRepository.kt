@@ -84,11 +84,16 @@ class TrackingRepository @Inject constructor(
 		val skipFinished = settings.isTrackSkipFinished
 		val skipWithNew = settings.isTrackSkipWithNew
 		val startedIds = if (settings.isTrackSkipNotStarted) db.getHistoryDao().findAllIds().toHashSet() else null
-		return db.getTracksDao().findAll(offset = offset, limit = limit)
+		// The limit must be applied after the filter: skipped titles keep their old check time, stay at the
+		// head of the queue forever and would take up the whole batch, so nothing would ever be checked
+		return db.getTracksDao().findAll(offset = 0, limit = Int.MAX_VALUE)
+			.asSequence()
 			.filter { track ->
 				val manga = track.manga.toManga(emptySet(), null)
 				!isUpdateCheckingDisabled(manga) && !isSkippedBySmartUpdates(manga, track.track, skipFinished, skipWithNew, startedIds)
 			}
+			.drop(offset)
+			.take(limit)
 			.map {
 				MangaTracking(
 					manga = it.manga.toManga(emptySet(), null),
@@ -98,6 +103,7 @@ class TrackingRepository @Inject constructor(
 					newChapters = it.track.newChapters,
 				)
 			}
+			.toList()
 	}
 
 	/** Smart updates: finished titles get no chapters; unread new ones and not started titles can wait */
