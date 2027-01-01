@@ -4,6 +4,12 @@
 
 Changes since version 3.0.0. Earlier versions are described in the [Russian changelog](CHANGELOG.md).
 
+## 3.0.8
+
+### Fixed
+- More: the "Downloaded" tile is back, with all downloaded manga and novels in one list.
+- More: settings search is available in landscape again.
+
 ## 3.0.7
 
 ### Fixed

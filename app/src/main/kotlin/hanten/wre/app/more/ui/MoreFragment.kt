@@ -16,6 +16,9 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.text.InputFilter
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.GridLayout
@@ -23,11 +26,13 @@ import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuProvider
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
 import hanten.wre.app.R
+import hanten.wre.app.core.model.LocalMangaSource
 import hanten.wre.app.core.nav.AppRouter
 import hanten.wre.app.core.nav.router
 import hanten.wre.app.core.prefs.AppSettings
@@ -45,7 +50,7 @@ import com.google.android.material.R as materialR
  * the settings sections, so settings are one tap away instead of hidden in the toolbar menu.
  */
 @AndroidEntryPoint
-class MoreFragment : BaseFragment<FragmentMoreBinding>() {
+class MoreFragment : BaseFragment<FragmentMoreBinding>(), MenuProvider {
 
 	@Inject
 	lateinit var settings: AppSettings
@@ -61,10 +66,10 @@ class MoreFragment : BaseFragment<FragmentMoreBinding>() {
 	)
 
 	private val quick = listOf(
+		Entry(R.drawable.ic_storage, R.string.downloaded) { openList(LocalMangaSource, null, null) },
 		Entry(R.drawable.ic_download, R.string.downloads) { openDownloads() },
 		Entry(R.drawable.ic_history, R.string.history) { openHistory() },
 		Entry(R.drawable.ic_bookmark, R.string.bookmarks) { openBookmarks() },
-		// «На устройстве» lives on the Catalog tab
 		// «Лента» is reachable from Today («Новые главы → Все»); «Обновления» showed the same in another form
 		Entry(R.drawable.ic_updated, R.string.upcoming_title) { openUpcoming() },
 	)
@@ -93,18 +98,25 @@ class MoreFragment : BaseFragment<FragmentMoreBinding>() {
 
 	override fun onViewBindingCreated(binding: FragmentMoreBinding, savedInstanceState: Bundle?) {
 		super.onViewBindingCreated(binding, savedInstanceState)
+		requireActivity().addMenuProvider(this, viewLifecycleOwner)
 		val inflater = LayoutInflater.from(binding.root.context)
 		val accent = binding.root.context.getThemeColor(appcompatR.attr.colorPrimary)
 		val muted = binding.root.context.getThemeColor(materialR.attr.colorOnSurfaceVariant)
-		quick.forEach { entry ->
+		quick.forEachIndexed { index, entry ->
 			val tile = inflater.inflate(R.layout.item_more_tile, binding.gridQuick, false) as TextView
 			tile.setText(entry.title)
 			tile.setCompoundDrawablesRelativeWithIntrinsicBounds(0, entry.icon, 0, 0)
 			tile.compoundDrawableTintList = ColorStateList.valueOf(accent)
 			tile.setOnClickListener { entry.action.invoke(router) }
+			// an odd last tile takes the whole row
+			val isWide = index == quick.lastIndex && index % binding.gridQuick.columnCount == 0
 			tile.layoutParams = GridLayout.LayoutParams(
 				GridLayout.spec(GridLayout.UNDEFINED),
-				GridLayout.spec(GridLayout.UNDEFINED, 1f),
+				if (isWide) {
+					GridLayout.spec(GridLayout.UNDEFINED, binding.gridQuick.columnCount, GridLayout.FILL)
+				} else {
+					GridLayout.spec(GridLayout.UNDEFINED, 1f)
+				},
 			).apply {
 				width = 0
 				setMargins(TILE_MARGIN, TILE_MARGIN, TILE_MARGIN, TILE_MARGIN)
@@ -151,6 +163,22 @@ class MoreFragment : BaseFragment<FragmentMoreBinding>() {
 	}
 
 	override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat = insets
+
+	override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+		menuInflater.inflate(R.menu.opt_more, menu)
+		// the landscape header has no magnifier button, so settings search lives in the menu there
+		menu.findItem(R.id.action_settings_search)?.isVisible =
+			activity?.findViewById<View>(R.id.button_search) == null
+	}
+
+	override fun onMenuItemSelected(menuItem: MenuItem): Boolean = when (menuItem.itemId) {
+		R.id.action_settings_search -> {
+			router.openSettingsSearch()
+			true
+		}
+
+		else -> false
+	}
 
 	private fun bindProfile() {
 		val binding = viewBinding ?: return
