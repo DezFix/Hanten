@@ -1,6 +1,7 @@
 package hanten.wre.app.local.domain
 
 import android.util.Log
+import hanten.wre.app.core.model.LocalNovelSource
 import hanten.wre.app.core.model.ids
 import hanten.wre.app.core.model.isLocal
 import hanten.wre.app.core.parser.MangaRepository
@@ -30,6 +31,9 @@ class DeleteReadChaptersUseCase @Inject constructor(
 ) {
 
 	suspend operator fun invoke(manga: Manga, oldestOnly: Boolean = false, ignoreFavorite: Boolean = false): Int {
+		if (manga.source == LocalNovelSource) {
+			return 0 // a book is a single file: cutting chapters out would break it
+		}
 		if (!ignoreFavorite && favouritesRepository.isFavorite(manga.id)) {
 			Log.d("DeleteReadChapters", "Skipping deletion for favorite manga: ${manga.title}")
 			return 0

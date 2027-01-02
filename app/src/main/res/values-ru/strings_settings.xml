@@ -29,4 +29,5 @@
 	<string name="novel_tts_reading">Читаю вслух</string>
 	<string name="novel_tts_paused">На паузе</string>
 	<string name="novel_tts_channel">Озвучка ранобэ</string>
+	<string name="search_query_insert">Подставить в строку поиска</string>
 </resources>

@@ -8,14 +8,12 @@ class MultiSummaryProvider(@StringRes private val emptySummaryId: Int) :
 	Preference.SummaryProvider<MultiSelectListPreference> {
 
 	override fun provideSummary(preference: MultiSelectListPreference): CharSequence {
-		val values = preference.values
-		return if (values.isEmpty()) {
-			return preference.context.getString(emptySummaryId)
+		// Saved values may contain options that no longer exist
+		val titles = preference.values.mapNotNull { preference.entries.getOrNull(preference.findIndexOfValue(it)) }
+		return if (titles.isEmpty()) {
+			preference.context.getString(emptySummaryId)
 		} else {
-			values.joinToString(", ") {
-				preference.entries.getOrNull(preference.findIndexOfValue(it))
-					?: preference.context.getString(androidx.preference.R.string.not_set)
-			}
+			titles.joinToString(", ")
 		}
 	}
 }

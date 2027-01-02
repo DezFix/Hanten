@@ -4,6 +4,18 @@
 
 Changes since version 3.0.0. Earlier versions are described in the [Russian changelog](CHANGELOG.md).
 
+## 3.0.9
+
+### Fixed
+- Crash when opening the page of a book (EPUB, PDF) stored on the device. Delete, Share and file size work there too.
+- Crash with extensions that need Zstandard compression. If an extension lacks something else, opening it shows
+  a clear error.
+- PDF: pages could disappear, or the app crashed, when scrolling back.
+- Crash when the network was lost while installing an extension.
+- Downloaded: search and the tag filter now apply to books as well.
+- Reader settings: removed the "Bookmark" option that had no effect (the bookmark button is in the top bar).
+- Ukrainian: the remaining texts are translated. Buttons without captions are announced by screen readers.
+
 ## 3.0.8
 
 ### Fixed

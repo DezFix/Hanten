@@ -1,6 +1,5 @@
 package hanten.wre.app.local.ui.info
 
-import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -12,7 +11,7 @@ import hanten.wre.app.core.util.ext.MutableEventFlow
 import hanten.wre.app.core.util.ext.call
 import hanten.wre.app.core.util.ext.computeSize
 import hanten.wre.app.core.util.ext.require
-import hanten.wre.app.core.util.ext.toFileOrNull
+import hanten.wre.app.core.util.ext.toLocalFileOrNull
 import hanten.wre.app.local.data.LocalMangaRepository
 import hanten.wre.app.local.data.LocalStorageManager
 import hanten.wre.app.local.domain.DeleteReadChaptersUseCase
@@ -55,7 +54,7 @@ class LocalInfoViewModel @Inject constructor(
 	}
 
 	private fun computeSize() = launchLoadingJob(Dispatchers.IO) {
-		val file = manga.url.toUri().toFileOrNull() ?: localMangaRepository.findSavedManga(manga)?.file
+		val file = manga.url.toLocalFileOrNull() ?: localMangaRepository.findSavedManga(manga)?.file
 		requireNotNull(file)
 		path.value = file.path
 		size.value = file.computeSize()

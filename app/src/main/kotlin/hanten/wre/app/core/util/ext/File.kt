@@ -55,6 +55,12 @@ fun File.getStorageName(context: Context): String = runCatching {
 
 fun Uri.toFileOrNull() = if (isFileUri()) path?.let(::File) else null
 
+/**
+ * File behind the address of a local title: manga have a file:// uri, local novels a plain path.
+ * A plain path must not go through [Uri]: «#», «?» and «%» are valid in file names.
+ */
+fun String.toLocalFileOrNull(): File? = if (startsWith('/')) File(this) else toUriOrNull()?.toFileOrNull()
+
 suspend fun File.deleteAwait() = runInterruptible(Dispatchers.IO) {
 	delete() || deleteRecursively()
 }

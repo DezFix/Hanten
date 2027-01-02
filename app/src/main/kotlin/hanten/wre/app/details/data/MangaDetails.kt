@@ -5,6 +5,7 @@ import hanten.wre.app.core.model.isLocal
 import hanten.wre.app.core.model.isNovel
 import hanten.wre.app.core.model.withOverride
 import hanten.wre.app.core.ui.model.MangaOverride
+import hanten.wre.app.core.util.ext.toLocalFileOrNull
 import hanten.wre.app.local.domain.model.LocalManga
 import hanten.wre.app.parsers.model.Manga
 import hanten.wre.app.parsers.model.MangaChapter
@@ -43,7 +44,12 @@ data class MangaDetails(
         get() = manga.isLocal
 
     val local: LocalManga?
-        get() = localManga ?: if (manga.isLocal) LocalManga(manga) else null
+        get() = localManga ?: if (manga.isLocal) {
+            // a document opened from another app (content://) has no file
+            manga.url.toLocalFileOrNull()?.let { LocalManga(manga, it) }
+        } else {
+            null
+        }
 
     val coverUrl: String?
         get() = override?.coverUrl

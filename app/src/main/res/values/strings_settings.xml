@@ -29,4 +29,5 @@
 	<string name="novel_tts_reading">Reading aloud</string>
 	<string name="novel_tts_paused">Paused</string>
 	<string name="novel_tts_channel">Reading ranobe aloud</string>
+	<string name="search_query_insert">Insert into the search field</string>
 </resources>

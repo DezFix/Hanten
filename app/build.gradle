@@ -29,8 +29,8 @@ android {
 		applicationId 'hanten.wre.app'
 		minSdk = 23
 		targetSdk = 36
-		versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 30008
-        versionName project.hasProperty('versionName') ? project.property('versionName') : '3.0.8'
+		versionCode project.hasProperty('versionCode') ? project.property('versionCode').toInteger() : 30009
+        versionName project.hasProperty('versionName') ? project.property('versionName') : '3.0.9'
         generatedDensities = []
 		// The app's GitHub repository lives in one place (gradle.properties: hanten.repo / hanten.branch),
 		// so moving to a new repository is a one-line change. Update checks read releases from it.
@@ -219,6 +219,7 @@ dependencies {
 	implementation libs.okhttp.tls
 	implementation libs.okhttp.dnsoverhttps
 	implementation libs.okhttp.brotli
+	implementation libs.okhttp.zstd // used by Mihon extensions
 	implementation libs.okio
 	implementation libs.kotlinx.serialization.json
 	implementation libs.kotlinx.serialization.json.okio

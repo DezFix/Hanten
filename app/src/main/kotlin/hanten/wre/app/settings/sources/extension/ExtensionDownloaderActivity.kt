@@ -17,6 +17,7 @@ import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import hanten.wre.app.R
 import hanten.wre.app.core.ui.BaseActivity
+import hanten.wre.app.core.util.ext.getDisplayMessage
 import hanten.wre.app.core.util.ext.observe
 import hanten.wre.app.core.util.ext.observeEvent
 import hanten.wre.app.databinding.ActivityExtensionDownloaderBinding
@@ -51,6 +52,10 @@ class ExtensionDownloaderActivity : BaseActivity<ActivityExtensionDownloaderBind
 
         viewModel.intentAction.observeEvent(this) { intent ->
             startActivity(intent)
+        }
+
+        viewModel.onError.observeEvent(this) { e ->
+            Snackbar.make(viewBinding.root, e.getDisplayMessage(resources), Snackbar.LENGTH_LONG).show()
         }
 
         viewModel.onRepoEvent.observeEvent(this) { event ->

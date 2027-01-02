@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="prefs_group_reading_mode">Режим читання</string>
+	<string name="prefs_group_resume">Продовження читання</string>
+	<string name="prefs_group_zoom">Масштаб</string>
+	<string name="prefs_group_controls">Керування</string>
+	<string name="prefs_group_image">Зображення</string>
+	<string name="prefs_group_screen">Екран</string>
+	<string name="prefs_group_info">Інформація на екрані</string>
+	<string name="prefs_group_pages">Сторінки та завантаження</string>
+	<string name="prefs_group_catalog">Каталог</string>
+	<string name="prefs_group_add_sources">Додавання джерел</string>
+	<string name="prefs_group_content">Вміст</string>
+	<string name="prefs_group_links">Посилання та дзеркала</string>
+	<string name="prefs_group_check">Коли перевіряти</string>
+	<string name="prefs_group_what_to_check">Що перевіряти</string>
+	<string name="prefs_group_new_chapters">Нові розділи</string>
+	<string name="prefs_group_save_place">Куди зберігати</string>
+	<string name="prefs_group_format">Формат і мережа</string>
+	<string name="prefs_group_preload">Попереднє завантаження</string>
+	<string name="prefs_group_connection">Підключення</string>
+	<string name="prefs_group_account">Синхронізація</string>
+	<string name="prefs_group_reading">Читання</string>
+	<string name="prefs_group_other">Інше</string>
+	<string name="folder_color">Колір теки</string>
+	<string name="novel_tts_pause">Пауза</string>
+	<string name="novel_tts_continue">Продовжити</string>
+	<string name="novel_tts_reading">Читаю вголос</string>
+	<string name="novel_tts_paused">На паузі</string>
+	<string name="novel_tts_channel">Озвучення ранобе</string>
+	<string name="search_query_insert">Підставити в рядок пошуку</string>
+</resources>

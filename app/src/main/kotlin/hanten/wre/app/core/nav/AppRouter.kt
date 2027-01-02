@@ -54,11 +54,12 @@ import hanten.wre.app.core.ui.dialog.BigButtonsAlertDialog
 import hanten.wre.app.core.ui.dialog.ErrorDetailsDialog
 import hanten.wre.app.core.ui.dialog.buildAlertDialog
 import hanten.wre.app.core.util.QrCodeHelper
+import hanten.wre.app.core.util.ShareHelper
 import hanten.wre.app.core.util.ext.connectivityManager
 import hanten.wre.app.core.util.ext.findActivity
 import hanten.wre.app.core.util.ext.getThemeDrawable
 import hanten.wre.app.core.util.ext.printStackTraceDebug
-import hanten.wre.app.core.util.ext.toFileOrNull
+import hanten.wre.app.core.util.ext.toLocalFileOrNull
 import hanten.wre.app.core.util.ext.toUriOrNull
 import hanten.wre.app.core.util.ext.withArgs
 import hanten.wre.app.details.ui.DetailsActivity
@@ -496,7 +497,7 @@ class AppRouter private constructor(
             return
         }
         if (manga.isLocal) {
-            manga.url.toUri().toFileOrNull()?.let {
+            manga.url.toLocalFileOrNull()?.let {
                 shareFile(it)
             }
             return
@@ -752,7 +753,7 @@ class AppRouter private constructor(
     private fun shareFile(file: File) { // TODO directory sharing support
         val context = contextOrNull() ?: return
         val intentBuilder = ShareCompat.IntentBuilder(context)
-            .setType(TYPE_CBZ)
+            .setType(ShareHelper.getFileType(file))
         val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.files", file)
         intentBuilder.addStream(uri)
         intentBuilder.setChooserTitle(context.getString(R.string.share_s, file.name))
@@ -907,7 +908,7 @@ class AppRouter private constructor(
 
         fun isShareSupported(manga: Manga): Boolean = when {
             manga.isBroken -> false
-            manga.isLocal -> manga.url.toUri().toFileOrNull() != null
+            manga.isLocal -> manga.url.toLocalFileOrNull() != null
             else -> true
         }
 
@@ -973,7 +974,6 @@ class AppRouter private constructor(
 
         private const val TYPE_TEXT = "text/plain"
         private const val TYPE_IMAGE = "image/*"
-        private const val TYPE_CBZ = "application/x-cbz"
 
         private fun Class<out Fragment>.fragmentTag() = name // TODO
 

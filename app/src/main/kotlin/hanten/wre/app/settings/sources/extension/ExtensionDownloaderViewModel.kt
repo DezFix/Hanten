@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import hanten.wre.app.R
 import hanten.wre.app.core.ui.BaseViewModel
 import hanten.wre.app.core.util.ext.MutableEventFlow
@@ -51,7 +50,7 @@ class ExtensionDownloaderViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     init {
-        viewModelScope.launch {
+        launchJob {
             Log.d("ExtensionDownloaderViewModel", "fetching extensions")
             catalogExtensions.value = repoRepository.getCatalogExtensions(ExternalExtensionType.MIHON)
         }
@@ -137,7 +136,7 @@ class ExtensionDownloaderViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.Lazily, ExtensionDownloaderState())
 
     fun refresh() {
-        viewModelScope.launch(Dispatchers.IO) {
+        launchJob(Dispatchers.IO) {
             refreshing.value = true
             try {
                 repoRepository.refresh(ExternalExtensionType.MIHON)
@@ -151,7 +150,7 @@ class ExtensionDownloaderViewModel @Inject constructor(
     fun addRepo(url: String) {
         val cleanUrl = url.trim()
         if (cleanUrl.isBlank()) return
-        viewModelScope.launch(Dispatchers.IO) {
+        launchJob(Dispatchers.IO) {
             when (val result = repoRepository.addRepo(ExternalExtensionType.MIHON, cleanUrl)) {
                 is ExternalExtensionRepoRepository.AddRepoResult.Success -> {
                     _onRepoEvent.call(RepoEvent.Success(result.repo))
@@ -181,14 +180,14 @@ class ExtensionDownloaderViewModel @Inject constructor(
     }
 
     fun deleteRepo(repo: ExternalExtensionRepo) {
-        viewModelScope.launch(Dispatchers.IO) {
+        launchJob(Dispatchers.IO) {
             repoRepository.delete(repo)
             refresh()
         }
     }
 
     fun installExtension(extension: RepoAvailableExtension) {
-        viewModelScope.launch {
+        launchJob {
             val intent = installService.createInstallIntent(extension)
             if (intent != null) {
                 _intentAction.call(intent)

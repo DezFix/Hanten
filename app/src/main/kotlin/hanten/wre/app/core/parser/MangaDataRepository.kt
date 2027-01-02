@@ -2,7 +2,6 @@ package hanten.wre.app.core.parser
 
 import androidx.collection.LongObjectMap
 import androidx.collection.MutableLongObjectMap
-import androidx.core.net.toUri
 import androidx.room.withTransaction
 import dagger.Reusable
 import kotlinx.coroutines.flow.Flow
@@ -27,7 +26,7 @@ import hanten.wre.app.core.nav.MangaIntent
 import hanten.wre.app.core.os.AppShortcutManager
 import hanten.wre.app.core.prefs.ReaderMode
 import hanten.wre.app.core.ui.model.MangaOverride
-import hanten.wre.app.core.util.ext.toFileOrNull
+import hanten.wre.app.core.util.ext.toLocalFileOrNull
 import hanten.wre.app.parsers.model.Manga
 import hanten.wre.app.parsers.model.MangaSource
 import hanten.wre.app.parsers.model.MangaTag
@@ -186,7 +185,11 @@ class MangaDataRepository @Inject constructor(
 	suspend fun cleanupLocalManga() {
 		val dao = db.getMangaDao()
 		val broken = (dao.findAllBySource(LocalMangaSource.name) + dao.findAllBySource(LocalNovelSource.name))
-			.filter { x -> x.manga.url.toUri().toFileOrNull()?.exists() == false }
+			.filter { x ->
+				val file = x.manga.url.toLocalFileOrNull() ?: return@filter false
+				// A missing folder is most likely an ejected SD card: novels are kept until it is back
+				!file.exists() && (x.manga.source != LocalNovelSource.name || file.parentFile?.exists() == true)
+			}
 		if (broken.isNotEmpty()) {
 			dao.delete(broken.map { it.manga })
 		}

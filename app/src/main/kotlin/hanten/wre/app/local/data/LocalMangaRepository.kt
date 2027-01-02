@@ -1,6 +1,5 @@
 package hanten.wre.app.local.data
 
-import androidx.core.net.toFile
 import androidx.core.net.toUri
 import hanten.wre.app.core.model.LocalMangaSource
 import hanten.wre.app.core.model.isLocal
@@ -10,6 +9,7 @@ import hanten.wre.app.core.prefs.AppSettings
 import hanten.wre.app.core.util.AlphanumComparator
 import hanten.wre.app.core.util.ext.deleteAwait
 import hanten.wre.app.core.util.ext.printStackTraceDebug
+import hanten.wre.app.core.util.ext.toLocalFileOrNull
 import hanten.wre.app.core.util.ext.takeIfWriteable
 import hanten.wre.app.core.util.ext.withChildren
 import hanten.wre.app.local.data.index.LocalMangaIndex
@@ -141,7 +141,7 @@ class LocalMangaRepository @Inject constructor(
 	}
 
 	suspend fun delete(manga: Manga): Boolean {
-		val file = manga.url.toUri().toFile()
+		val file = manga.url.toLocalFileOrNull() ?: return false
 		val result = file.deleteAwait()
 		if (result) {
 			localMangaIndex.delete(manga.id)

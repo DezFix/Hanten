@@ -1,17 +1,17 @@
 package hanten.wre.app.local.domain.model
 
 import android.net.Uri
-import androidx.core.net.toFile
 import androidx.core.net.toUri
 import hanten.wre.app.core.util.ext.contains
 import hanten.wre.app.core.util.ext.creationTime
+import hanten.wre.app.core.util.ext.toLocalFileOrNull
 import hanten.wre.app.parsers.model.Manga
 import hanten.wre.app.parsers.model.MangaTag
 import java.io.File
 
 data class LocalManga(
 	val manga: Manga,
-	val file: File = manga.url.toUri().toFile(),
+	val file: File = requireNotNull(manga.url.toLocalFileOrNull()) { "Not a local file: ${manga.url}" },
 ) {
 
 	var createdAt: Long = -1L

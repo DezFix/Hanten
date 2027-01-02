@@ -14,6 +14,8 @@ import java.io.File
 private const val TYPE_TEXT = "text/plain"
 private const val TYPE_IMAGE = "image/*"
 private const val TYPE_CBZ = "application/x-cbz"
+private const val TYPE_PDF = "application/pdf"
+private const val TYPE_ANY = "*/*"
 private const val TYPE_EPUB = "application/epub+zip"
 
 @Deprecated("")
@@ -57,7 +59,7 @@ class ShareHelper(private val context: Context) {
 			return
 		}
 		val intentBuilder = ShareCompat.IntentBuilder(context)
-			.setType(TYPE_CBZ)
+			.setType(files.mapTo(HashSet(), ::getFileType).singleOrNull() ?: TYPE_ANY)
 		for (file in files) {
 			val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.files", file)
 			intentBuilder.addStream(uri)
@@ -101,4 +103,14 @@ class ShareHelper(private val context: Context) {
 		.setType(TYPE_TEXT)
 		.setChooserTitle(R.string.share)
 		.createChooserIntent()
+
+	companion object {
+
+		/** Books on the device are shared from the same places as comic archives */
+		fun getFileType(file: File): String = when (file.extension.lowercase()) {
+			"epub" -> TYPE_EPUB
+			"pdf" -> TYPE_PDF
+			else -> TYPE_CBZ
+		}
+	}
 }

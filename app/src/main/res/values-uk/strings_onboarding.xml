@@ -26,4 +26,20 @@
 	<string name="profile_name_hint">Нік</string>
 	<string name="profile_avatar">Аватар</string>
 	<string name="profile_color">Колір</string>
+	<string name="onboarding_kind_manga">Манґа</string>
+	<string name="onboarding_kind_manga_hint">Японські комікси, гортаємо сторінки</string>
+	<string name="onboarding_kind_webtoon">Манхва та маньхуа</string>
+	<string name="onboarding_kind_webtoon_hint">Корейські й китайські, вертикальна стрічка</string>
+	<string name="onboarding_kind_novel">Ранобе та книги</string>
+	<string name="onboarding_kind_novel_hint">Текст, EPUB, озвучення</string>
+	<string name="onboarding_kind_other">Комікси та 18+</string>
+	<string name="onboarding_kind_other_hint">Західні комікси, хентай та інше</string>
+	<string name="onboarding_popular_sources">Популярні джерела</string>
+	<string name="onboarding_sources_count">Увімкнено джерел: %d. Решта — у Каталозі.</string>
+	<string name="onboarding_trackers">Трекери (необов\'язково)</string>
+	<string name="onboarding_import_kotatsu_hint">Файл .bk.zip</string>
+	<string name="onboarding_import_mihon_hint">Файл .tachibk · Mihon, SY, J2K, Komikku</string>
+	<string name="onboarding_import_dirs_hint">Теки з уже завантаженою манґою</string>
+	<string name="onboarding_rerun">Пройти налаштування знову</string>
+	<string name="onboarding_rerun_hint">Джерела, мови, перенесення</string>
 </resources>

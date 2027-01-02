@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import hanten.wre.app.R
 import hanten.wre.app.core.model.LocalMangaSource
+import hanten.wre.app.core.model.LocalNovelSource
 import hanten.wre.app.core.model.isNovel
 import hanten.wre.app.core.nav.AppRouter
 import hanten.wre.app.core.ui.list.BaseListSelectionCallback
@@ -41,6 +42,11 @@ class ChaptersSelectionCallback(
 		var canSave = true
 		var canDelete = true
 		items.forEach { (_, x) ->
+			if (x.chapter.source == LocalNovelSource) {
+				// pages of a book on the device: nothing to download, and a single one can't be deleted
+				canSave = false
+				canDelete = false
+			}
 			val isLocal = x.isDownloaded || x.chapter.source == LocalMangaSource
 			if (isLocal) canSave = false else canDelete = false
 		}

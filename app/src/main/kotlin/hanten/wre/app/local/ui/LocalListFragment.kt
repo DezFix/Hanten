@@ -20,8 +20,7 @@ import hanten.wre.app.core.ui.widgets.TipView
 import hanten.wre.app.core.util.ShareHelper
 import hanten.wre.app.core.util.ext.addMenuProvider
 import hanten.wre.app.core.util.ext.observeEvent
-import hanten.wre.app.core.util.ext.toFileOrNull
-import hanten.wre.app.core.util.ext.toUriOrNull
+import hanten.wre.app.core.util.ext.toLocalFileOrNull
 import hanten.wre.app.core.util.ext.tryLaunch
 import hanten.wre.app.databinding.FragmentListBinding
 import hanten.wre.app.filter.ui.FilterCoordinator
@@ -137,7 +136,7 @@ class LocalListFragment : MangaListFragment(), FilterCoordinator.Owner {
 
 			R.id.action_share -> {
 				val files = selectedItems.map {
-					it.url.toUriOrNull()?.toFileOrNull() ?: File(it.url)
+					it.url.toLocalFileOrNull() ?: File(it.url)
 				}
 				ShareHelper(requireContext()).shareCbz(files)
 				mode?.finish()

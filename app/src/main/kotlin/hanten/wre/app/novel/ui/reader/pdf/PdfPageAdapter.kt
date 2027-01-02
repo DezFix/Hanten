@@ -95,7 +95,9 @@ class PdfPageAdapter(
 							.toInt()
 							.coerceAtLeast(1)
 						binding.imageViewPage.updateHeight(height)
-						binding.imageViewPage.setImage(ImageSource.bitmap(bitmap))
+						// The bitmap belongs to the cache of the helper: the view must not recycle it,
+						// or scrolling back shows a recycled page
+						binding.imageViewPage.setImage(ImageSource.cachedBitmap(bitmap))
 					}
 				}
 			}

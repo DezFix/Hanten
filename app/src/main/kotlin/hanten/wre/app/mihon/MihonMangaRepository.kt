@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import hanten.wre.app.core.cache.MemoryContentCache
 import hanten.wre.app.core.exceptions.CloudFlareException
+import hanten.wre.app.core.exceptions.IncompatiblePluginException
 import hanten.wre.app.core.exceptions.InteractiveActionRequiredException
 import hanten.wre.app.core.parser.CachingMangaRepository
 import hanten.wre.app.mihon.model.MihonMangaSource
@@ -288,6 +289,8 @@ class MihonMangaRepository(
             mihonSource.getFilterList()
         } catch (e: Exception) {
             FilterList()
+        } catch (e: LinkageError) {
+            FilterList()
         }
         
         val options = MihonFilterMapper.mapOptions(mihonFilters, source)
@@ -298,6 +301,8 @@ class MihonMangaRepository(
         val mihonFilters = try {
             mihonSource.getFilterList()
         } catch (e: Exception) {
+            return FilterList()
+        } catch (e: LinkageError) {
             return FilterList()
         }
         
@@ -346,6 +351,9 @@ class MihonMangaRepository(
                 is java.io.IOException -> throw cause
                 else -> throw e
             }
+        } catch (e: LinkageError) {
+            // The extension needs a library that this version of the app does not have
+            throw IncompatiblePluginException(source.displayName, e)
         }
     }
     

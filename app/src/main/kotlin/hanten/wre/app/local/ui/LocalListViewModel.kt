@@ -17,8 +17,7 @@ import hanten.wre.app.core.prefs.ListMode
 import hanten.wre.app.core.ui.widgets.ChipsView
 import hanten.wre.app.core.util.ext.MutableEventFlow
 import hanten.wre.app.core.util.ext.call
-import hanten.wre.app.core.util.ext.toFileOrNull
-import hanten.wre.app.core.util.ext.toUriOrNull
+import hanten.wre.app.core.util.ext.toLocalFileOrNull
 import hanten.wre.app.explore.data.MangaSourcesRepository
 import hanten.wre.app.explore.domain.ExploreRepository
 import hanten.wre.app.filter.ui.FilterCoordinator
@@ -28,6 +27,7 @@ import hanten.wre.app.list.domain.QuickFilterListener
 import hanten.wre.app.list.ui.model.EmptyState
 import hanten.wre.app.list.ui.model.ListModel
 import hanten.wre.app.list.ui.model.LoadingFooter
+import hanten.wre.app.list.ui.model.LoadingState
 import hanten.wre.app.list.ui.model.MangaListModel
 import hanten.wre.app.list.ui.model.QuickFilter
 import hanten.wre.app.list.ui.model.TipModel
@@ -93,7 +93,7 @@ class LocalListViewModel @Inject constructor(
 				if (item !is MangaListModel) {
 					continue
 				}
-				val file = item.manga.url.toUriOrNull()?.toFileOrNull() ?: continue
+				val file = item.manga.url.toLocalFileOrNull() ?: continue
 				if (localStorageManager.isOnExternalStorage(file)) {
 					val tip = TipModel(
 						key = "permission",
@@ -141,7 +141,7 @@ class LocalListViewModel @Inject constructor(
 		launchLoadingJob(Dispatchers.IO) {
 			val novels = novelStorageManager.getAllNovels().filter { it.id in ids }
 			for (novel in novels) {
-				(novel.url.toUriOrNull()?.toFileOrNull() ?: File(novel.url)).delete()
+				(novel.url.toLocalFileOrNull() ?: File(novel.url)).delete()
 			}
 			val mangaIds = ids - novels.mapTo(HashSet<Long>()) { it.id }
 			if (mangaIds.isNotEmpty()) {
@@ -182,10 +182,18 @@ class LocalListViewModel @Inject constructor(
 	}
 
 	private suspend fun appendNovels(list: MutableList<ListModel>) {
-		if (list.any { it is MangaListModel && it.manga.source == LocalNovelSource }) {
+		if (list.any { it is LoadingState || (it is MangaListModel && it.manga.source == LocalNovelSource) }) {
 			return
 		}
-		val novels = novelStorageManager.getAllNovels()
+		val filter = filterCoordinator.snapshot().listFilter
+		// Local books have no tags, so they never match a tag filter
+		if (filter.tags.isNotEmpty()) {
+			return
+		}
+		val query = filter.query?.trim().orEmpty()
+		val novels = novelStorageManager.getAllNovels().filter {
+			query.isEmpty() || LocalManga(it, File(it.url)).isMatchesQuery(query)
+		}
 		if (novels.isEmpty()) {
 			return
 		}
